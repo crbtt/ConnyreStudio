@@ -13,7 +13,6 @@ const Viz = (() => {
   const LIGHTS = {
     noon:  { az: 290, el: 50, overlay: 'linear-gradient(100deg, rgba(255,250,235,0), rgba(255,250,235,0))', sh: ['6px', '16px', '18px'] },
     dusk:  { az: 345, el: 22, overlay: 'linear-gradient(100deg, rgba(255,150,90,.0) 10%, rgba(255,140,80,.28))', sh: ['-18px', '10px', '16px'] },
-    night: { az: 80, el: 35, overlay: 'radial-gradient(ellipse at 50% 30%, rgba(255,200,140,.05), rgba(30,36,70,.55) 75%)', sh: ['0px', '12px', '22px'] },
   };
   const S = { plaster: '#E4C7A3', light: 'noon', photo: null, wallFt: 10, pieces: [], sel: null, wallImg: null };
   const WALL_FT = 13; // width of the generated wall
@@ -115,7 +114,7 @@ const Viz = (() => {
       else if (pc.frame === 'mat') { g.fillStyle = '#2B211B'; g.fillRect(x - 4 * k, y - 4 * k, s + 8 * k, s + 8 * k); g.restore(); g.fillStyle = '#F8F4EC'; g.fillRect(x, y, s, s); g.drawImage(img, x + pad, y + pad, s - pad * 2, s - pad * 2); }
       else { g.drawImage(img, x, y, s, s); g.restore(); }
     }
-    if (S.light !== 'noon') { g.globalCompositeOperation = 'multiply'; g.fillStyle = S.light === 'dusk' ? 'rgba(255,170,120,.22)' : 'rgba(60,66,110,.4)'; g.fillRect(0, 0, W, H); }
+    if (S.light === 'dusk') { g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(255,170,120,.22)'; g.fillRect(0, 0, W, H); }
     c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'connyre-on-my-wall.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
   }
 

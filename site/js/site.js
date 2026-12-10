@@ -5,6 +5,7 @@
 const SIGNUP_ENDPOINT = '';
 
 (() => {
+  Interior.init();
   Scene.init();
   Creatures.init();
   Viz.init();

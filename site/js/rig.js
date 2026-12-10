@@ -44,7 +44,7 @@ class Rig {
 /* Part maps for the three cutouts. Coordinates are in each PNG's pixels. */
 const RIGS = {
   snake: {
-    src: 'art/cut/snake-sprite.png', w: 417, h: 496,
+    src: 'art/cut/snake-only.png', w: 417, h: 496,
     parts: [
       { name: 'body', poly: [[0, 74], [56, 44], [92, 40], [112, 92], [262, 92], [417, 80], [417, 496], [0, 496], [0, 408], [90, 408], [102, 330], [96, 262], [0, 262]] },
       { name: 'rattle', poly: [[0, 258], [98, 258], [106, 330], [98, 408], [40, 410], [0, 404]], pivot: [94, 392] },
