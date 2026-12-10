@@ -1,9 +1,10 @@
 /* The long room wakes up.
-   In Plate 22 she raises her rifle and fires one shot into the sky, and her
-   Dalmatian whips his head round. The bang startles the knitter in By Morning
-   There Will Be Stories: her ball of yarn drops out of the painting and rolls
-   off across the saltillo, trailing yarn. Plate 14 hops down after it and bats
-   it back, and she reels it in.
+   In Woman’s Two Best Friends she raises her rifle and fires one shot into the sky, and her
+   Dalmatian whips his head round (Woman’s Two Best Friends). The bang startles
+   the knitter in Count Stitches Twice & Blessings Thrice: her ball of yarn drops
+   straight out of the painting onto the ledge below, rolls left, tips off onto
+   the saltillo, trailing yarn. The coyote in Dress for the Party You Want hops
+   down after it and bats it back, and she reels it in.
    The cowboy in Wanted… lowers his sunglasses to watch it go by, then winks
    and sends a heart her way, and her fire flares up on the plaster.
    Each of them also does a small thing of their own when you lean in. */
@@ -17,6 +18,7 @@ const LongRoom = (() => {
   const lerp = (a, b, u) => a + (b - a) * u;
   const io = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
   const FLOOR = 718, SEAT = 622, GRAV = 1500;   // stage px; the room's floor starts at 676, the banco at 620
+  const LEDGE_STOP = 448;                       // stage x of the cushions' right side on the banco (room.js)
   const svgNS = 'http://www.w3.org/2000/svg';
   const el = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; parent?.appendChild(e); return e; };
 
@@ -49,7 +51,7 @@ const LongRoom = (() => {
   }
   const hour = () => document.documentElement.dataset.hour;
 
-  /* ---------- Plate 22: the Dalmatian and the rifle ---------- */
+  /* ---------- Woman’s Two Best Friends: the Dalmatian and the rifle ---------- */
   // Two cut-outs over plate22-empty.png: his head (turns on its neck) and her
   // rifle with the hand that holds it (swings up from that hand).
   const dog = layer(P.shooter, 'art/cut/plate22-dog.png', [392, 408]);
@@ -89,12 +91,12 @@ const LongRoom = (() => {
   function dropYarn() {
     if (Y.mode !== 'home') return;
     const [x, y] = at(P.stories, BALL.cx, BALL.cy);
-    Object.assign(Y, { mode: 'loose', x, y, vx: 150, vy: -260, still: 0, t0: performance.now(), batted: false });
+    Object.assign(Y, { mode: 'loose', x, y, vx: 0, vy: 30, still: 0, t0: performance.now(), batted: false, on: 'ledge', landed: false });
     flare(.5); Sound.crackle();
   }
 
   /* ---------- Plate 12: the sunglasses ---------- */
-  // The winking eye sits right under his red brow (whose lower edge runs at
+  // His near eye sits right under his red brow (whose lower edge runs at
   // about y 229–233 across the eye in wanted-empty.png), at 87.5% of the size
   // it was first drawn. Everything is in painting px, centred on EYE.
   const EYE = [267, 240];
@@ -105,9 +107,15 @@ const LongRoom = (() => {
       <path d="M249.5 240.9 Q266.1 230.4 284.5 239.1 Q267.9 247.9 249.5 240.9Z" fill="#F4E6CF"/>
       <g clip-path="url(#eye-clip)"><g class="eye-iris"><ellipse cx="267" cy="240" rx="5.25" ry="5.6" fill="#16110E"/><circle cx="268.75" cy="237.9" r="1.2" fill="#F4E6CF"/></g></g>
       <path d="M247.75 241.3 Q266.1 228.2 286.25 238.7" fill="none" stroke="#16110E" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(322 243) scale(.86) translate(-267 -240)">
+      <path d="M249.5 240.9 Q266.1 230.4 284.5 239.1 Q267.9 247.9 249.5 240.9Z" fill="#E6D4B8"/>
+      <g clip-path="url(#eye-clip)"><g class="eye-iris"><ellipse cx="267" cy="240" rx="5.25" ry="5.6" fill="#16110E"/><circle cx="268.75" cy="237.9" r="1.2" fill="#F4E6CF"/></g></g>
+      <path d="M247.75 241.3 Q266.1 228.2 286.25 238.7" fill="none" stroke="#16110E" stroke-width="3" stroke-linecap="round"/>
     </g>`;
   P.wanted.hang.appendChild(eye);
-  const lid = eye.querySelector('.eye-lid'), iris = eye.querySelector('.eye-iris');
+  // the near eye winks; both irises follow what he's watching
+  const lid = eye.querySelector('.eye-lid'), irises = eye.querySelectorAll('.eye-iris');
   const glasses = layer(P.wanted, 'art/cut/wanted-glasses.png', [300, 250]);
   const C = { peek: 0, until: 0, wink: -1e9, lx: 0, ly: 0 };
   const hearts = Array.from({ length: 4 }, () => {
@@ -149,7 +157,7 @@ const LongRoom = (() => {
   function tick(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
 
-    // ----- Plate 22: raise, fire once, recoil, lower
+    // ----- Woman’s Two Best Friends: raise, fire once, recoil, lower
     const g = now - G.t0;
     let aim = 0, lx = 0, ly = 0;
     if (!reduce && g < DONE) {
@@ -201,17 +209,25 @@ const LongRoom = (() => {
     if (Y.mode === 'loose') {
       Y.vy += GRAV * dt; Y.x += Y.vx * dt; Y.y += Y.vy * dt;
       const grow = clamp((Y.y - hcy) / (floorY - hcy), 0, 1); size = lerp(r0, R1, grow);
-      if (Y.y >= floorY) {
-        Y.y = floorY;
-        if (Y.vy > 120) { Sound.boing(Math.min(1, Y.vy / 600)); Y.vy = -Y.vy * .42; }
-        else Y.vy = 0;
+      // it lands on the ledge under the painting (the banco), then on the floor
+      const groundY = Y.on === 'ledge' ? SEAT - size : floorY;
+      if (Y.y >= groundY) {
+        Y.y = groundY;
+        if (Y.vy > 90) {
+          Sound.boing(Math.min(1, Y.vy / 600)); Y.vy = -Y.vy * (Y.on === 'ledge' ? .34 : .4);
+          if (Y.on === 'ledge' && !Y.landed) { Y.landed = true; Y.vx = -95; }   // the first bounce kicks it off to the left
+        } else Y.vy = 0;
       }
-      const onFloor = Y.y >= floorY - .5 && Y.vy === 0;
-      if (onFloor) { const fr = 95 * dt; Y.vx = Math.abs(Y.vx) <= fr ? 0 : Y.vx - Math.sign(Y.vx) * fr; }
+      // rolling left along the ledge it meets the cushions, and tips off the front onto the floor
+      if (Y.on === 'ledge' && Y.landed && Y.x - size < LEDGE_STOP) { Y.on = 'floor'; Y.vx = -70; Y.vy = Math.min(Y.vy, -60); }
+      const onFloor = Y.on === 'floor' && Y.y >= floorY - .5 && Y.vy === 0;
+      const rolling = Y.y >= groundY - .5 && Y.vy === 0;
+      if (rolling) { const fr = (Y.on === 'ledge' ? 18 : 95) * dt; Y.vx = Math.abs(Y.vx) <= fr ? 0 : Y.vx - Math.sign(Y.vx) * fr; }
+      if (Y.on === 'ledge' && Y.landed && rolling && Y.vx === 0) { Y.on = 'floor'; Y.vx = -60; }   // never left sitting on the ledge
       if (Y.x > 1400) { Y.x = 1400; Y.vx = -Math.abs(Y.vx) * .4; }
       Y.rot += Y.vx * dt / size * 57.3;
       Y.still = onFloor && Y.vx === 0 ? Y.still + dt : 0;
-      // Plate 14 comes down to play with it
+      // the coyote (Dress for the Party You Want) comes down to play with it
       if (!Y.batted && !reduce) {
         Room.chase = Y.x + 50;
         if (Room.foxX != null && onFloor && Math.abs(Room.foxX - (Y.x + 50)) < 12 && Math.abs(Y.vx) < 40) {
@@ -266,7 +282,7 @@ const LongRoom = (() => {
     else if (Room.pointer && now - Room.pointer.t < 5000) { const [px, py] = Scene.toStage(sc, Room.pointer.x, Room.pointer.y); tx = px; ty = py; }
     C.lx += (clamp((tx - ex) / 160, -1, 1) * 5 - C.lx) * .15;
     C.ly += (clamp((ty - ey) / 160, -1, 1) * 2.4 - C.ly) * .15;
-    iris.setAttribute('transform', `translate(${C.lx.toFixed(2)} ${C.ly.toFixed(2)})`);
+    irises.forEach(i => i.setAttribute('transform', `translate(${C.lx.toFixed(2)} ${C.ly.toFixed(2)})`));
     const w = (now - C.wink) / 320;
     lid.style.transform = w > 0 && w < 1 ? `scaleY(${(1 - .9 * Math.sin(w * Math.PI)).toFixed(3)})` : '';
 

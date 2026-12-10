@@ -1,7 +1,7 @@
 /* The residents.
    Snake in the Glass: watches your cursor, flicks his tongue, rattles when you
    lean in, and slithers off to coil up on the sunny window sill (the glass stays put).
-   Plate 14: watches you from the nicho, hops down and trots along the saltillo
+   The coyote (Dress for the Party You Want): watches you from the nicho, hops down and trots along the saltillo
    after your cursor (or your scroll), hat bobbing, tail going. Each nicho's
    candle catches as he trots past it and burns a few seconds after he's gone.
    Don’t Tell Mom We Took Her Truck: the band plays when you come close; take
@@ -28,7 +28,7 @@ const Sound = (() => {
       if (!on) return; const c = ensure(), g = c.createGain(); g.connect(c.destination);
       [[0, .16], [.22, .34]].forEach(([a, b]) => { [370, 466].forEach(fq => { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = fq; const og = c.createGain(); og.gain.setValueAtTime(0, c.currentTime + a); og.gain.linearRampToValueAtTime(.05, c.currentTime + a + .01); og.gain.setValueAtTime(.05, c.currentTime + b - .02); og.gain.linearRampToValueAtTime(0, c.currentTime + b); o.connect(og).connect(g); o.start(c.currentTime + a); o.stop(c.currentTime + b + .02); }); });
     },
-    // Plate 22's rifle: a sharp crack, a low thump, a short ring off the plaster
+    // Woman’s Two Best Friends' rifle: a sharp crack, a low thump, a short ring off the plaster
     bang() {
       if (!on) return; const c = ensure(), t = c.currentTime;
       noiseBurst(t, .07, .34, 1500);
@@ -340,7 +340,7 @@ const Creatures = (() => {
     return tick;
   }
 
-  /* ===================== PLATE 14 ===================== */
+  /* ============ THE COYOTE (DRESS FOR THE PARTY YOU WANT) ============ */
   function fox() {
     const sc = document.querySelector('.long-room'), home = document.getElementById('fox-home'), trav = document.getElementById('fox-trav');
     const stage = sc.querySelector('.stage');
@@ -375,7 +375,7 @@ const Creatures = (() => {
     function candlelight(now, dt) {
       for (const c of candles) {
         if (f.mode !== 'home' && f.cx != null && Math.abs(f.cx - c.x) < 28) c.until = now + 3400;
-        const want = now < c.until ? 1 : 0;
+        const want = now < c.until || document.documentElement.dataset.hour === 'dusk' ? 1 : 0;   // always lit at cocktail hour
         c.on += (want - c.on) * Math.min(1, (want ? 3.4 : .85) * dt);
         if (c.on < .004 && !want) { if (c.lit) { c.glow.style.opacity = 0; c.lit = false; } continue; }
         const fl = .8 + .1 * Math.sin(now / 83 + c.i * 2.1) + .07 * Math.sin(now / 211 + c.i) + .03 * Math.sin(now / 37);

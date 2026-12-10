@@ -2,8 +2,8 @@
    a Rio Grande rug, sun through a two-light window (with an olive branch in it)
    that moves with the hour, and the things a Northern New Mexico room collects:
    an aspen ladder with a Chimayó-style blanket, a sheepskin on the banco,
-   cushions (one a Pendleton), a punched-tin lantern and beeswax, micaceous clay with dried
-   chamisa, a dough bowl of pomegranates, a ristra. Nothing touches a painting:
+   cushions (one a Pendleton), a punched-tin lantern and beeswax pillars (lit at
+   cocktail hour), a potted cactus in micaceous clay, a ristra. Nothing touches a painting:
    every prop sits clear of the art, and the light passes under it. */
 
 const Interior = (() => {
@@ -14,7 +14,7 @@ const Interior = (() => {
   const FLOOR_TOP = 676, H = 852;        // keep in step with index.html (.floor top, section data-h)
   const VIGA_X = [80, 240, 400, 560, 720, 880, 1040, 1200, 1360];
   // the paintings, in stage px (each centred with its title in its nicho; see .room-nichos)
-  const ART = [[99, 303, 220, 221], [440, 313, 220, 219], [781, 313, 220, 220], [1122, 305, 220, 218]];
+  const ART = [[98, 288, 220, 221], [439, 307, 220, 219], [780, 296, 220, 220], [1121, 290, 220, 218]];
   const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 1)))(fn, { timeout: 900 });
   const f1 = v => (+v).toFixed(1);
   const poly = pts => pts.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ');
@@ -146,25 +146,37 @@ const Interior = (() => {
     return h;
   }
 
-  function branches(seed) {
-    // dried chamisa and bare branches rising out of the olla
-    const r = Plaster.rng(seed), stems = [], tips = [];
-    function grow(x, y, ang, len, w, depth) {
-      const a = ang * Math.PI / 180, bend = (r() - .5) * 18;
-      const mx = x + Math.cos(a) * len * .5 + bend, my = y + Math.sin(a) * len * .5;
-      const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
-      stems.push(`<path d="M${f1(x)} ${f1(y)} Q${f1(mx)} ${f1(my)} ${f1(ex)} ${f1(ey)}" stroke-width="${f1(w)}"/>`);
-      if (depth > 0) {
-        const n = depth > 1 ? 2 : 2 + (r() < .5);
-        for (let i = 0; i < n; i++) {
-          const t = .45 + r() * .45, bx = x + (ex - x) * t + bend * .5 * (1 - t), by = y + (ey - y) * t;
-          grow(bx, by, ang + (i % 2 ? 1 : -1) * (14 + r() * 26), len * (.42 + r() * .22), w * .58, depth - 1);
+  // a columnar cactus in the olla: three ribbed stems (a tall one and two
+  // elbowed arms), areoles with pale spines down each rib
+  const CACTUS = [
+    { pts: [[1056, 614], [1041, 602], [1036, 588], [1036, 502]], w: 17 },
+    { pts: [[1064, 620], [1079, 607], [1083, 594], [1083, 548]], w: 16 },
+    { pts: [[1060, 636], [1060, 432]], w: 23 },
+  ];
+  function cactusSVG(shadowOnly) {
+    // each segment slid sideways by k widths (+ is to the right going up), w wide
+    const seg = (p, q, w, k, ww, attrs) => {
+      const L = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = -(q[1] - p[1]) / L, ny = (q[0] - p[0]) / L;
+      return `<path d="M${f1(p[0] + nx * w * k)} ${f1(p[1] + ny * w * k)} L${f1(q[0] + nx * w * k)} ${f1(q[1] + ny * w * k)}" stroke-width="${f1(ww)}" ${attrs}/>`;
+    };
+    const each = (c, fn) => c.pts.slice(1).map((q, i) => fn(c.pts[i], q)).join('');
+    if (shadowOnly) return CACTUS.map(c => each(c, (p, q) => seg(p, q, c.w, 0, c.w, ''))).join('');
+    return CACTUS.map(c => {
+      let spines = '';
+      c.pts.slice(1).forEach((q, i) => {
+        const p = c.pts[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L;
+        for (const k of [-.3, 0, .3]) for (let t = 4 + (k ? 3 : 0); t < L; t += 7) {
+          const x = p[0] + ux * t - uy * c.w * k, y = p[1] + uy * t + ux * c.w * k;
+          spines += `<circle cx="${f1(x)}" cy="${f1(y)}" r="1.1" fill="#D9D0B4"/><path d="M${f1(x)} ${f1(y)} l-2.6 -1.4 M${f1(x)} ${f1(y)} l2.6 -1.4 M${f1(x)} ${f1(y)} l0 -2.8" stroke="#F1EBD6" stroke-width=".5"/>`;
         }
-      } else tips.push([ex, ey]);
-      if (depth === 0 || r() < .3) tips.push([ex, ey]);
-    }
-    [[-112, 230], [-98, 280], [-84, 250], [-72, 300], [-60, 236], [-90, 190], [-118, 170]].forEach(([a, l], i) => grow(1058 + (i - 3) * 2.2, 634, a + (r() - .5) * 6, l, 2.6, 2));
-    return { stems: stems.join(''), tips };
+      });
+      return `<g stroke-linecap="round" fill="none">
+        ${each(c, (p, q) => seg(p, q, c.w, 0, c.w, 'stroke="#58744A"'))}
+        ${each(c, (p, q) => seg(p, q, c.w, .24, c.w * .46, 'stroke="#3C5434"'))}
+        ${each(c, (p, q) => seg(p, q, c.w, -.22, c.w * .3, 'stroke="#8EA873" opacity=".85"'))}
+        ${each(c, (p, q) => [-.17, .17].map(k => seg(p, q, c.w, k, .9, 'stroke="#2E4128" opacity=".55"')).join(''))}
+        ${spines}</g>`;
+    }).join('');
   }
 
   function propsSVG() {
@@ -172,19 +184,19 @@ const Interior = (() => {
     // clip that keeps branch tips and their shadows off the paintings
     // (it's used inside the shifted group, so the paintings go back down by DY)
     const keepOff = `M-50 -50 H1500 V1100 H-50 Z ` + ART.map(([x, y, w, h]) => `M${x - 8} ${y - 8 - DY} h${w + 16} v${h + 16} h${-w - 16} Z`).join(' ');
-    const br = branches(19);
-    const chamisa = br.tips.map(([x, y]) => {
-      let s = '';
-      for (let k = 0; k < 7; k++) s += `<circle cx="${f1(x + (r() - .5) * 11)}" cy="${f1(y + (r() - .5) * 9)}" r="${f1(1.6 + r() * 2.2)}"/>`;
-      return s;
-    }).join('');
-    // sheepskin curls: little hooks of wool, lit on top, shadowed under
-    let curls = '';
-    for (let i = 0; i < 260; i++) {
-      const x = 128 + r() * 172, y = 716 + r() * 44, a = r() * 6.28, L = 3 + r() * 4, dk = y > 744 ? .5 : 0;
-      const x2 = x + Math.cos(a) * L, y2 = y + Math.sin(a) * L;
-      curls += `<path d="M${f1(x)} ${f1(y)} q${f1(Math.cos(a + 1.4) * 3)} ${f1(Math.sin(a + 1.4) * 3)} ${f1(x2 - x)} ${f1(y2 - y)}" stroke="${r() < .5 + dk ? 'rgba(150,126,96,.55)' : 'rgba(255,252,244,.9)'}" stroke-width="${f1(1 + r() * 1.3)}"/>`;
-    }
+    // the sheepskin: a whole pelt thrown over the banco, lying flat on the seat and
+    // hanging down the front, with a leg at each corner and long shaggy locks
+    const PELT = 'M120 716 C150 708 200 712 232 709 C262 707 292 711 312 714 C318 724 320 740 323 754 C327 768 334 784 338 803 C326 798 316 788 306 776 C292 780 278 774 264 779 C252 783 240 776 228 781 C214 785 200 777 188 782 C176 786 164 778 150 776 C140 786 128 796 112 804 C114 786 116 770 115 754 C113 740 114 732 114 728 C108 722 100 716 92 712 C102 710 112 712 120 716Z';
+    // wool in tight curly clumps, each with a little shadow under it, and the
+    // same clumps standing proud of the edge so the outline is fluffy, not cut
+    const WOOL = ['#FCF8EE', '#F5EDDC', '#EADDC4', '#FFFDF7'];
+    const clump = (x, y, rr) => `<circle cx="${f1(x + .9)}" cy="${f1(y + 1.5)}" r="${f1(rr)}" fill="rgba(128,100,70,.32)"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rr)}" fill="${WOOL[Math.floor(r() * 4)]}"/>`
+      + (r() < .7 ? `<path d="M${f1(x - rr * .5)} ${f1(y + rr * .1)} a${f1(rr * .45)} ${f1(rr * .45)} 0 1 1 ${f1(rr * .6)} ${f1(rr * .35)}" fill="none" stroke="rgba(160,134,100,.55)" stroke-width=".8"/>` : '');
+    const tufts = [];
+    for (let i = 0; i < 680; i++) tufts.push([92 + r() * 250, 704 + r() * 102, 2.8 + r() * 2.6]);
+    const locks = tufts.sort((p, q) => p[1] - q[1]).map(([x, y, rr]) => clump(x, y, rr)).join('');
+    const rim = [[120, 716], [140, 711], [165, 711], [190, 711], [215, 710], [240, 708], [265, 708], [290, 710], [312, 714], [326, 710], [340, 707], [328, 716], [320, 728], [321, 744], [325, 760], [330, 774], [335, 790], [337, 802], [327, 795], [316, 786], [306, 777], [292, 779], [278, 775], [264, 780], [250, 782], [236, 778], [222, 783], [208, 781], [194, 780], [180, 785], [164, 779], [150, 777], [140, 787], [128, 795], [114, 803], [115, 788], [116, 772], [115, 756], [114, 740], [112, 726], [102, 716], [92, 712], [108, 713]];
+    const wisps = rim.map(([x, y]) => clump(x + (r() - .5) * 3, y + (r() - .5) * 3, 3.6 + r() * 2.2)).join('');
     const mica = Array.from({ length: 70 }, () => `<circle cx="${f1(1024 + r() * 72)}" cy="${f1(640 + r() * 78)}" r="${f1(.35 + r() * .6)}" opacity="${f1(.35 + r() * .6)}"/>`).join('');
     // ladder: aspen rails leaning on the wall, feet out on the floor
     const rail = (x0, x1, w0, w1) => poly([[x0 - w0 / 2, 222], [x0 + w0 / 2, 222], [x1 + w1 / 2, 914], [x1 - w1 / 2, 914]]);
@@ -200,7 +212,7 @@ const Interior = (() => {
       eyes += `<path d="M${f1(x - 4)} ${f1(y)} q4 ${f1(-2 - r() * 2)} 8 0 q-4 ${f1(2 + r() * 2)} -8 0Z" fill="#2E2620" opacity=".75"/>`;
     }
     // blanket bands, top to bottom of the hanging panel
-    const bandsY = [[0, 9, '#5A3E2E'], [9, 5, '#E4D6BC'], [14, 5, '#2F3E5E'], [19, 4, '#E4D6BC'], [23, 3, '#9C2E24'], [26, 4, '#E4D6BC'], [30, 5, '#2F3E5E'], [35, 50, '#DCCDB0'], [130, 5, '#2F3E5E'], [135, 4, '#E4D6BC'], [139, 3, '#9C2E24'], [142, 4, '#E4D6BC'], [146, 5, '#2F3E5E'], [151, 5, '#E4D6BC'], [156, 12, '#5A3E2E']];
+    const bandsY = [[0, 9, '#5A3E2E'], [9, 5, '#E4D6BC'], [14, 5, '#2F3E5E'], [19, 4, '#E4D6BC'], [23, 3, '#9C2E24'], [26, 4, '#E4D6BC'], [30, 5, '#2F3E5E'], [35, 96, '#DCCDB0'], [130, 5, '#2F3E5E'], [135, 4, '#E4D6BC'], [139, 3, '#9C2E24'], [142, 4, '#E4D6BC'], [146, 5, '#2F3E5E'], [151, 5, '#E4D6BC'], [156, 44, '#5A3E2E']];
     const blanket = bandsY.map(([y, h, c]) => `<rect x="-20" y="${494 + y}" width="110" height="${h + .5}" fill="${c}"/>`).join('');
     // the striped cushion is a Pendleton trade-blanket pillow: turquoise, red,
     // ochre gold, black and cream, with a band of stepped diamonds and arrows
@@ -222,7 +234,6 @@ const Interior = (() => {
       pStripes += `<polygon points="${poly(step(cx, 8.5, 10, 4))}" fill="${GOLD}"/><polygon points="${poly(step(cx, 4.8, 5.6, 2))}" ${RED}/>`;
       pStripes += `<path d="M${cx + 8} ${mid - 3.5} l3 3.5 l-3 3.5 M${cx + 11} ${mid - 3.5} l3 3.5 l-3 3.5" stroke="${TQ}" stroke-width="1.6" fill="none"/>`;
     }
-    const pome = (cx, cy, rr, rot) => `<g transform="rotate(${rot} ${cx} ${cy})"><circle cx="${cx}" cy="${cy}" r="${rr}" fill="url(#pome)"/><path d="M${cx - 4} ${cy - rr + 1} l1 -5 l2 3 l1 -4 l1 4 l2 -3 l1 5Z" fill="#6E1E16"/><ellipse cx="${cx - rr * .35}" cy="${cy - rr * .38}" rx="${rr * .32}" ry="${rr * .2}" fill="#FFD9C8" opacity=".35"/></g>`;
 
     return `<defs>
       <linearGradient id="aspen" x1="0" x2="1"><stop offset="0" stop-color="#8A7E6C"/><stop offset=".25" stop-color="#EEE6D4"/><stop offset=".55" stop-color="#D6CBB6"/><stop offset=".85" stop-color="#9A8C76"/><stop offset="1" stop-color="#6A5E4C"/></linearGradient>
@@ -233,11 +244,12 @@ const Interior = (() => {
       <radialGradient id="olla" cx=".36" cy=".34" r=".78"><stop offset="0" stop-color="#B07A4E"/><stop offset=".45" stop-color="#7A4A2C"/><stop offset="1" stop-color="#2E190E"/></radialGradient>
       <linearGradient id="tin" x1="0" x2="1"><stop offset="0" stop-color="#4E4A44"/><stop offset=".22" stop-color="#BDB7AA"/><stop offset=".4" stop-color="#8E887C"/><stop offset=".7" stop-color="#6A655C"/><stop offset="1" stop-color="#3C3934"/></linearGradient>
       <linearGradient id="wax" x1="0" x2="1"><stop offset="0" stop-color="#8E5F22"/><stop offset=".3" stop-color="#E5B45C"/><stop offset=".6" stop-color="#C98F3A"/><stop offset="1" stop-color="#7E521C"/></linearGradient>
-      <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A26A3E"/><stop offset=".5" stop-color="#7A4A28"/><stop offset="1" stop-color="#3E2312"/></linearGradient>
-      <radialGradient id="pome" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#E0523A"/><stop offset=".5" stop-color="#A62218"/><stop offset="1" stop-color="#4E0C08"/></radialGradient>
+      <radialGradient id="candleglow"><stop offset="0" stop-color="#FFE2A0" stop-opacity=".8"/><stop offset=".4" stop-color="#FFAE5A" stop-opacity=".28"/><stop offset="1" stop-color="#FFAE5A" stop-opacity="0"/></radialGradient>
+      <radialGradient id="flame" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#FFF8DC"/><stop offset=".5" stop-color="#FFC75E"/><stop offset="1" stop-color="#F08A2E"/></radialGradient>
       <radialGradient id="contact"><stop offset="0" stop-color="#2a1206" stop-opacity=".55"/><stop offset="1" stop-color="#2a1206" stop-opacity="0"/></radialGradient>
       <filter id="weave" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9 .35" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 0" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/><feBlend in="gi" in2="SourceGraphic" mode="soft-light"/></filter>
       <filter id="fleece" x="-6%" y="-20%" width="112%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="9" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="9"/></filter>
+      <filter id="tuft" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="2" seed="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3"/></filter>
       <linearGradient id="wool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF5EA"/><stop offset=".25" stop-color="#F1E7D4"/><stop offset=".8" stop-color="#DCCDB4"/><stop offset="1" stop-color="#BBA98C"/></linearGradient>
       <filter id="sh4" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
       <filter id="sh2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
@@ -254,9 +266,9 @@ const Interior = (() => {
       <rect x="322" y="632" width="112" height="90" rx="20"/><rect x="1022" y="630" width="76" height="90" rx="30"/>
       <rect x="691" y="626" width="40" height="92" rx="6"/><rect x="740" y="668" width="22" height="52"/>
     </g>
-    <g class="cast cast-far" clip-path="url(#keep-off)"><g fill="none" stroke="#3a1c0c" stroke-linecap="round" filter="url(#sh2)">${br.stems}</g></g>
+    <g class="cast cast-far" clip-path="url(#keep-off)"><g fill="none" stroke="#3a1c0c" stroke-linecap="round" filter="url(#sh2)">${cactusSVG(true)}</g></g>
 
-    <!-- aspen ladder with a Chimayó-style blanket over a rung -->
+    <!--LADDER--><!-- aspen ladder with a Chimayó-style blanket over a rung -->
     <ellipse cx="-16" cy="916" rx="22" ry="5" fill="url(#contact)"/><ellipse cx="78" cy="916" rx="22" ry="5" fill="url(#contact)"/>
     <polygon points="${rail(4, -16, 11, 15)}" fill="url(#aspen)"/><polygon points="${rail(62, 78, 11, 15)}" fill="url(#aspen)"/>
     <ellipse cx="4" cy="222" rx="5.5" ry="2.2" fill="#E9DFC9"/><ellipse cx="62" cy="222" rx="5.5" ry="2.2" fill="#E9DFC9"/>
@@ -270,13 +282,18 @@ const Interior = (() => {
         <rect x="-22" y="486" width="110" height="10" fill="#fff" opacity=".18"/>
       </g>
       <g stroke="#E4D6BC" stroke-width="1.6" opacity=".9">${Array.from({ length: 17 }, (_, i) => `<path d="M${f1(-18 + i * 6)} ${f1(680 + Math.sin(i) * 2 - (i > 8 ? (i - 8) * .5 : 0))} l${f1((r() - .5) * 2)} ${f1(9 + r() * 4)}"/>`).join('')}</g>
-    </g>
+    </g><!--/LADDER-->
 
-    <!-- sheepskin over the banco -->
-    <ellipse cx="212" cy="770" rx="104" ry="7" fill="url(#contact)"/>
-    <path d="M122 718 q20 -6 44 -2 q30 -5 58 0 q34 -6 74 1 q10 18 6 40 q-8 10 -22 6 q-12 8 -26 2 q-16 9 -32 2 q-16 8 -32 1 q-14 7 -28 0 q-14 6 -24 -4 q-8 -22 -18 -46Z" fill="url(#wool)" filter="url(#fleece)"/>
-    <g fill="none" stroke-linecap="round" filter="url(#fleece)">${curls}</g>
-    <path d="M122 718 q20 -6 44 -2 q30 -5 58 0 q34 -6 74 1 l2 8 q-90 -6 -176 2Z" fill="#fff" opacity=".28"/>
+    <!-- sheepskin thrown over the banco -->
+    <ellipse cx="225" cy="800" rx="120" ry="6" fill="url(#contact)"/>
+    <clipPath id="pelt-c"><path d="${PELT}"/></clipPath>
+    <path d="${PELT}" fill="url(#wool)" filter="url(#fleece)"/>
+    <g clip-path="url(#pelt-c)">
+      ${locks}
+      <path d="M114 724 C170 728 260 727 324 725" stroke="#fff" stroke-width="5" opacity=".3" filter="url(#sh2)"/>
+      <rect x="100" y="740" width="240" height="60" fill="#6E5236" opacity=".1"/>
+    </g>
+    <g filter="url(#tuft)">${wisps}</g>
 
     <!-- cushions: oatmeal linen, and a striped wool one in front -->
     <ellipse cx="385" cy="724" rx="66" ry="6" fill="url(#contact)"/>
@@ -303,10 +320,12 @@ const Interior = (() => {
     <rect x="688" y="712" width="46" height="6" rx="1.5" fill="url(#tin)"/>
     <rect x="740" y="668" width="22" height="50" fill="url(#wax)"/><ellipse cx="751" cy="668" rx="11" ry="2.4" fill="#D9A24C"/><path d="M751 667 v-6" stroke="#2a1a10" stroke-width="1.2"/>
     <rect x="765" y="690" width="16" height="28" fill="url(#wax)"/><ellipse cx="773" cy="690" rx="8" ry="2" fill="#D9A24C"/><path d="M773 689 v-5" stroke="#2a1a10" stroke-width="1.1"/>
+    <g class="pillar-flame"><circle cx="751" cy="648" r="42" fill="url(#candleglow)"/><path d="M751 653 q-5 -7.5 0 -18 q5 10.5 0 18Z" fill="url(#flame)"/></g>
+    <g class="pillar-flame" style="animation-delay:-1.3s"><circle cx="773" cy="672" r="34" fill="url(#candleglow)"/><path d="M773 677 q-4.4 -6.6 0 -15.5 q4.4 9 0 15.5Z" fill="url(#flame)"/></g>
 
-    <!-- micaceous olla with dried chamisa -->
-    <g fill="none" stroke="#5B3F2B" stroke-linecap="round" clip-path="url(#keep-off)">${br.stems}</g>
-    <g fill="#C9AA64" opacity=".85" clip-path="url(#keep-off)">${chamisa}</g>
+    <!-- a columnar cactus potted in a micaceous olla -->
+    <g clip-path="url(#keep-off)">${cactusSVG()}</g>
+    <path d="M1046 630 q14 6 28 0 l0 6 q-14 5 -28 0Z" fill="#6B4A30"/>
     <ellipse cx="1060" cy="722" rx="46" ry="6" fill="url(#contact)"/>
     <use href="#olla-p" fill="url(#olla)"/>
     <g clip-path="url(#olla-c)">
@@ -317,11 +336,6 @@ const Interior = (() => {
     </g>
     <ellipse cx="1060" cy="630" rx="17" ry="3" fill="#2a160c"/>
 
-    <!-- dough bowl of pomegranates at the end of the banco -->
-    <ellipse cx="1410" cy="722" rx="66" ry="6" fill="url(#contact)"/>
-    ${pome(1378, 694, 15, -10)}${pome(1428, 690, 16, 12)}${pome(1404, 700, 14, 4)}
-    <path d="M1350 702 q60 -8 120 0 q-6 18 -58 19 q-54 -1 -62 -19Z" fill="url(#bowl)"/>
-    <path d="M1350 702 q60 -8 120 0" stroke="#C08A58" stroke-width="2" fill="none"/>
     </g>`;
   }
 
@@ -333,10 +347,18 @@ const Interior = (() => {
     const props = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     props.setAttribute('class', 'room-props'); props.setAttribute('viewBox', `0 0 1440 ${H}`);
     props.setAttribute('width', 1440); props.setAttribute('height', H); props.setAttribute('aria-hidden', 'true');
-    props.innerHTML = propsSVG();
+    // the ladder and its blanket get a layer of their own above the coyote, so he
+    // trots behind it; the defs stay with the props
+    const html = propsSVG(), m = html.match(/<!--LADDER-->([\s\S]*)<!--\/LADDER-->/);
+    props.innerHTML = html.replace(m[0], '');
     const after = sc.querySelector('.banco').nextSibling;
     stage.insertBefore(props, after);
     lightLayers(stage, props.nextSibling);
+    const ladder = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    ladder.setAttribute('class', 'room-ladder'); ladder.setAttribute('viewBox', `0 0 1440 ${H}`);
+    ladder.setAttribute('width', 1440); ladder.setAttribute('height', H); ladder.setAttribute('aria-hidden', 'true');
+    ladder.innerHTML = `<g transform="translate(0 ${DY})">${m[1]}</g>`;
+    stage.appendChild(ladder);
   }
 
   return { init };

@@ -1,50 +1,137 @@
 /* Try it in your casita.
-   Hang pieces at true scale on a generated adobe wall or on a photo of your
-   own wall (read locally with FileReader; never uploaded). Drag to move,
-   arrow keys to nudge, Delete to take down. “Save picture” renders a PNG. */
+   Hang pieces at their true size on one of four generated rooms (sun-baked
+   adobe, a classic smooth wall with oak floor and white moulding, a brick loft,
+   a knotty-pine cabin) or on a photo of your own wall (read locally with
+   FileReader; never uploaded). Each piece's size comes from data.js and can't
+   be changed here. Drag to move, arrow keys to nudge, Delete to take down.
+   “Save picture” renders a PNG. */
 
 const Viz = (() => {
   const stage = document.getElementById('viz-stage'), canvas = document.getElementById('viz-wall'), photo = document.getElementById('viz-photo');
   const layer = document.getElementById('viz-pieces'), eye = document.getElementById('viz-eye'), ruler = document.getElementById('viz-ruler');
   const empty = document.getElementById('viz-empty'), selBox = document.getElementById('viz-sel'), selName = document.getElementById('viz-sel-name');
-  const sizeSel = document.getElementById('viz-size'), frameSel = document.getElementById('viz-frame');
+  const frameSel = document.getElementById('viz-frame');
   const lightLayer = document.createElement('div'); lightLayer.className = 'viz-light'; stage.insertBefore(lightLayer, layer);
 
   const LIGHTS = {
     noon:  { az: 290, el: 50, overlay: 'linear-gradient(100deg, rgba(255,250,235,0), rgba(255,250,235,0))', sh: ['6px', '16px', '18px'] },
     dusk:  { az: 345, el: 22, overlay: 'linear-gradient(100deg, rgba(255,150,90,.0) 10%, rgba(255,140,80,.28))', sh: ['-18px', '10px', '16px'] },
   };
-  const S = { plaster: '#E4C7A3', light: 'noon', photo: null, wallFt: 10, pieces: [], sel: null, wallImg: null };
+  const S = { room: 'adobe', light: 'noon', photo: null, wallFt: 10, pieces: [], sel: null, wallImg: null, img: {} };
   const WALL_FT = 13; // width of the generated wall
 
   const ppi = () => stage.clientWidth / ((S.photo ? S.wallFt : WALL_FT) * 12);
   const floorPx = () => S.photo ? stage.clientHeight : stage.clientHeight * .86;
 
+  /* ---------- the rooms ---------- */
+  const loadImg = (key, src) => S.img[key] || (S.img[key] = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; }));
+  const rnd = Plaster.rng(77);
+  // tile canvases, 120px to the foot like Plaster.saltillo, laid in perspective by floorPattern()
+  function slateTiles() {
+    const c = document.createElement('canvas'); c.width = 960; c.height = 480; const g = c.getContext('2d'), r = Plaster.rng(12);
+    g.fillStyle = '#8D8A84'; g.fillRect(0, 0, 960, 480);
+    const tones = ['#5D6367', '#6A6E6F', '#535A5F', '#72706A', '#616A6A', '#585D5C'];
+    for (let y = 0; y < 480; y += 120) for (let x = 0; x < 960; x += 120) {
+      g.fillStyle = tones[Math.floor(r() * tones.length)]; g.fillRect(x + 3, y + 3, 114, 114);
+      for (let k = 0; k < 7; k++) { g.strokeStyle = `rgba(${r() < .5 ? '255,255,255' : '0,0,0'},${(.05 + r() * .08).toFixed(2)})`; g.lineWidth = 1 + r() * 3; g.beginPath(); const yy = y + 8 + r() * 104; g.moveTo(x + 4, yy); g.bezierCurveTo(x + 40, yy + (r() - .5) * 20, x + 80, yy + (r() - .5) * 20, x + 116, yy + (r() - .5) * 14); g.stroke(); }
+    }
+    return c.toDataURL();
+  }
+  async function oakPlanks() {
+    // 5 in boards running across the room, butt joints staggered, 120px to the foot
+    const grains = await Promise.all([3, 8, 15].map((sd, i) => loadImg('oak' + i, Plaster.woodGrain(600, 50, sd, [178, 128, 82]))));
+    const c = document.createElement('canvas'); c.width = 960; c.height = 480; const g = c.getContext('2d'), r = Plaster.rng(5), bh = 50;
+    for (let y = 0, row = 0; y < 480; y += bh, row++) {
+      let x = -r() * 300;
+      while (x < 960) { const L = 260 + r() * 340; g.drawImage(grains[(((row + Math.floor(x)) % 3) + 3) % 3], r() * 200, 0, 400, 50, x, y, L, bh); g.fillStyle = `rgba(${r() < .5 ? '255,236,210' : '60,30,10'},${(r() * .1).toFixed(2)})`; g.fillRect(x, y, L, bh); g.fillStyle = 'rgba(40,20,8,.55)'; g.fillRect(x + L - 1, y, 1.5, bh); x += L; }
+      g.fillStyle = 'rgba(40,20,8,.45)'; g.fillRect(0, y, 960, 1.5);
+    }
+    return c.toDataURL();
+  }
+  function concrete(g, W, H, fy) {
+    const fg = g.createLinearGradient(0, fy, 0, H); fg.addColorStop(0, '#8F8C86'); fg.addColorStop(1, '#ABA79F'); g.fillStyle = fg; g.fillRect(0, fy, W, H - fy);
+    const r = Plaster.rng(9);
+    for (let i = 0; i < 46; i++) { const x = r() * W, y = fy + r() * (H - fy), rr = 20 + r() * 90, rg = g.createRadialGradient(x, y, 0, x, y, rr); rg.addColorStop(0, `rgba(${r() < .5 ? '70,66,60' : '200,196,188'},${(.05 + r() * .08).toFixed(2)})`); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(x - rr, y - rr * .4, rr * 2, rr * .8); }
+    const sh = g.createLinearGradient(0, fy, 0, H); sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(.45, 'rgba(255,255,255,.12)'); sh.addColorStop(.7, 'rgba(255,255,255,0)'); g.fillStyle = sh; g.fillRect(0, fy, W, H - fy);
+    // saw-cut control joints, converging toward the wall
+    g.strokeStyle = 'rgba(50,46,42,.35)'; g.lineWidth = 1;
+    for (const u of [.18, .5, .82]) { g.beginPath(); g.moveTo(W * (.5 + (u - .5) * .55), fy); g.lineTo(W * (.5 + (u - .5) * 1.6), H); g.stroke(); }
+  }
+  function bricks(g, W, fy, p) {
+    // running bond: 7 5/8 x 2 1/4 in bricks, 3/8 in mortar
+    g.fillStyle = '#C4B5A0'; g.fillRect(0, 0, W, fy);
+    const bw = 7.625 * p, bh = 2.25 * p, m = .375 * p, tones = [[158, 75, 53], [168, 85, 60], [142, 67, 48], [176, 96, 63], [148, 80, 58], [127, 59, 43], [160, 92, 70]];
+    for (let y = fy - bh - m, row = 0; y > -bh; y -= bh + m, row++) {
+      for (let x = row % 2 ? -bw / 2 : 0; x < W; x += bw + m) {
+        const t = tones[Math.floor(rnd() * tones.length)], k = .9 + rnd() * .2;
+        g.fillStyle = `rgb(${t.map(v => Math.min(255, v * k) | 0)})`; g.fillRect(x, y, bw, bh);
+        g.fillStyle = 'rgba(255,230,200,.1)'; g.fillRect(x, y, bw, bh * .28);
+        g.fillStyle = 'rgba(30,10,4,.14)'; g.fillRect(x, y + bh * .72, bw, bh * .28);
+        if (rnd() < .08) { g.fillStyle = 'rgba(30,20,16,.22)'; g.fillRect(x, y, bw, bh); }
+      }
+    }
+  }
+  async function pine(g, W, fy, p) {
+    // knotty pine boards, 5 1/2 in, laid horizontally
+    const grains = await Promise.all([4, 9, 21].map((sd, i) => loadImg('pine' + i, Plaster.woodGrain(600, 60, sd, [206, 160, 104]))));
+    const bh = 5.5 * p, r = Plaster.rng(3);
+    for (let y = fy - bh, row = 0; y > -bh; y -= bh, row++) {
+      let x = -r() * W * .5;
+      while (x < W) { const L = (60 + r() * 50) * p; g.drawImage(grains[(row + (x > 0 ? 1 : 0)) % 3], 0, 0, 600, 60, x, y, L, bh); g.fillStyle = 'rgba(70,36,14,.5)'; g.fillRect(x + L - 1, y, 1.5, bh); x += L; }
+      g.fillStyle = 'rgba(60,30,10,.55)'; g.fillRect(0, y, W, 1.5); g.fillStyle = 'rgba(255,235,200,.18)'; g.fillRect(0, y + 1.5, W, 1);
+    }
+  }
+  function moulding(g, W, fy, p) {
+    // a 7 in baseboard with a bead along its top, and a chair rail at 34 in
+    const bb = 7 * p, cr = fy - 34 * p;
+    g.fillStyle = '#F7F4EE'; g.fillRect(0, fy - bb, W, bb);
+    const bg = g.createLinearGradient(0, fy - bb, 0, fy); bg.addColorStop(0, 'rgba(0,0,0,.08)'); bg.addColorStop(.12, 'rgba(255,255,255,.6)'); bg.addColorStop(.2, 'rgba(0,0,0,.1)'); bg.addColorStop(.28, 'rgba(255,255,255,0)'); bg.addColorStop(1, 'rgba(0,0,0,.06)');
+    g.fillStyle = bg; g.fillRect(0, fy - bb, W, bb);
+    g.fillStyle = 'rgba(60,40,20,.22)'; g.fillRect(0, fy - bb - 1.5, W, 1.5);
+    g.fillStyle = '#F8F5EF'; g.fillRect(0, cr - 1.6 * p, W, 3.2 * p);
+    const cg = g.createLinearGradient(0, cr - 1.6 * p, 0, cr + 1.6 * p); cg.addColorStop(0, 'rgba(255,255,255,.7)'); cg.addColorStop(.5, 'rgba(0,0,0,.06)'); cg.addColorStop(.62, 'rgba(255,255,255,.5)'); cg.addColorStop(1, 'rgba(0,0,0,.14)');
+    g.fillStyle = cg; g.fillRect(0, cr - 1.6 * p, W, 3.2 * p);
+    g.fillStyle = 'rgba(60,40,20,.18)'; g.fillRect(0, cr + 1.6 * p, W, 2);
+  }
+  async function floorPattern(g, W, H, fy, src) {
+    const img = await loadImg(src.slice(0, 40) + src.length, src);
+    g.save(); g.beginPath(); g.rect(0, fy, W, H - fy); g.clip();
+    // tiles are 12 in (120px); foreshortened because we are looking across the floor
+    const pat = g.createPattern(img, 'repeat'), ts = ppi() * 12 / 120;
+    g.translate(0, fy); g.scale(ts, ts * .32); g.fillStyle = pat; g.fillRect(0, 0, W / ts, (H - fy) / (ts * .32));
+    g.restore();
+  }
+
   async function drawWall() {
-    const L = LIGHTS[S.light], dpr = Math.min(2, devicePixelRatio || 1);
-    const W = stage.clientWidth, H = stage.clientHeight;
+    const L = LIGHTS[S.light], dpr = Math.min(2, devicePixelRatio || 1), room = S.room;
+    const W = stage.clientWidth, H = stage.clientHeight, p = ppi(), fy = H * .86;
     canvas.width = W * dpr; canvas.height = H * dpr;
-    const tile = await Plaster.tile(`viz-${S.plaster}-${S.light}`, { base: S.plaster, light: L, seed: 21, relief: 2, coarse: .01, straw: 420, pebbles: 120, size: 900 });
-    const img = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = tile; });
     const g = canvas.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const tw = 900 * (ppi() / 6); // plaster grain scaled to the wall
-    for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(img, x, y, tw, tw);
-    const fy = H * .86;
+    // the wall
+    if (room === 'adobe' || room === 'classic') {
+      const opts = room === 'adobe'
+        ? { base: '#E4C7A3', light: L, seed: 21, relief: 2, coarse: .01, straw: 420, pebbles: 120, size: 900 }
+        : { base: '#ECE7DE', light: L, seed: 5, relief: .35, coarse: .004, fine: .05, mottle: .04, straw: 0, pebbles: 0, size: 900 };
+      const img = await loadImg(`${room}-${S.light}`, await Plaster.tile(`viz-${room}-${S.light}`, opts));
+      const tw = 900 * (p / 6); // plaster grain scaled to the wall
+      for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(img, x, y, tw, tw);
+    } else if (room === 'loft') bricks(g, W, fy, p);
+    else await pine(g, W, fy, p);
     // soft light falloff across the wall
     const lg = g.createLinearGradient(0, 0, W, 0);
     lg.addColorStop(0, S.light === 'dusk' ? 'rgba(60,30,20,.12)' : 'rgba(255,245,225,.12)'); lg.addColorStop(1, S.light === 'dusk' ? 'rgba(255,170,110,.12)' : 'rgba(60,30,15,.08)');
     g.fillStyle = lg; g.fillRect(0, 0, W, fy);
     const vg = g.createLinearGradient(0, 0, 0, fy); vg.addColorStop(0, 'rgba(60,30,15,.12)'); vg.addColorStop(.3, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(60,30,15,.14)');
     g.fillStyle = vg; g.fillRect(0, 0, W, fy);
-    // saltillo floor in perspective-ish bands
-    if (!S.floorImg) S.floorImg = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = Plaster.saltillo(960, 480, 12); });
-    g.save(); g.beginPath(); g.rect(0, fy, W, H - fy); g.clip();
-    // tiles are 12 in; foreshortened because we are looking across the floor
-    const pat = g.createPattern(S.floorImg, 'repeat'), ts = ppi() * 12 / 120;
-    g.translate(0, fy); g.scale(ts, ts * .32); g.fillStyle = pat; g.fillRect(0, 0, W / ts, (H - fy) / (ts * .32)); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const fg = g.createLinearGradient(0, fy, 0, H); fg.addColorStop(0, 'rgba(30,12,4,.55)'); fg.addColorStop(.25, 'rgba(30,12,4,.1)'); fg.addColorStop(1, 'rgba(255,220,180,.08)');
-    g.fillStyle = fg; g.fillRect(0, fy, W, H - fy); g.restore();
-    // where the plaster meets the floor
+    if (room === 'classic') moulding(g, W, fy, p);
+    // the floor
+    if (room === 'adobe') await floorPattern(g, W, H, fy, Plaster.saltillo(960, 480, 12));
+    else if (room === 'classic') await floorPattern(g, W, H, fy, S.oak || (S.oak = await oakPlanks()));
+    else if (room === 'loft') concrete(g, W, H, fy);
+    else await floorPattern(g, W, H, fy, S.slate || (S.slate = slateTiles()));
+    const fg = g.createLinearGradient(0, fy, 0, H); fg.addColorStop(0, 'rgba(30,12,4,.5)'); fg.addColorStop(.25, 'rgba(30,12,4,.1)'); fg.addColorStop(1, 'rgba(255,220,180,.08)');
+    g.fillStyle = fg; g.fillRect(0, fy, W, H - fy);
+    // where the wall meets the floor
     g.fillStyle = 'rgba(40,18,6,.35)'; g.fillRect(0, fy - 2, W, 3);
     S.wallImg = canvas;
   }
@@ -67,8 +154,8 @@ const Viz = (() => {
 
   function select(pc) {
     S.sel = pc; selBox.disabled = !pc;
-    selName.textContent = pc ? `No. ${pc.w.no} · ${pc.w.title}` : 'None yet';
-    if (pc) { sizeSel.value = pc.size; frameSel.value = pc.frame; }
+    selName.textContent = pc ? `${pc.w.title} · ${pc.size}″ × ${pc.size}″` : 'None yet';
+    if (pc) frameSel.value = pc.frame;
     layout();
   }
 
@@ -82,7 +169,7 @@ const Viz = (() => {
     const right = S.pieces.reduce((m, q) => Math.max(m, q.x + q.size / 2 + (q.frame === 'mat' ? 4 : q.frame === 'float' ? 1.25 : 0)), -Infinity);
     let x = n ? right + 14 : wallIn / 2, y = 57;
     if (x > wallIn - 8) { x = wallIn / 2 + (n % 3 - 1) * 16; y = 57 - 20; }
-    const pc = { w, el, size: 12, frame: 'bare', x, y };
+    const pc = { w, el, size: w.size || 12, frame: 'bare', x, y };   // its true size, from data.js
     layer.appendChild(el);
     S.pieces.push(pc);
     el.addEventListener('pointerdown', e => {
@@ -124,13 +211,13 @@ const Viz = (() => {
     const tray = document.getElementById('viz-tray');
     WORKS.forEach(w => {
       const b = document.createElement('button');
-      b.innerHTML = `<img src="${w.src}" alt="" loading="lazy"><span>NO. ${w.no}</span>`;
-      b.setAttribute('aria-label', `Hang No. ${w.no}, ${w.title}`);
+      b.innerHTML = `<img src="${w.src}" alt="" loading="lazy"><span>${w.title}</span>`;
+      b.setAttribute('aria-label', `Hang ${w.title}`);
       b.addEventListener('click', () => add(w.id));
       tray.appendChild(b);
     });
     const wp = document.getElementById('viz-wall-pick');
-    wp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pressed(wp, b); S.plaster = b.dataset.plaster; clearPhoto(); drawWall(); });
+    wp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pressed(wp, b); S.room = b.dataset.room; clearPhoto(); drawWall(); });
     const lp = document.getElementById('viz-light');
     lp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pressed(lp, b); S.light = b.dataset.light; drawWall(); layout(); });
     const file = document.getElementById('viz-file'), widthRow = document.getElementById('viz-width-row'), widthIn = document.getElementById('viz-width');
@@ -142,7 +229,6 @@ const Viz = (() => {
     });
     widthIn.addEventListener('input', () => { S.wallFt = clampNum(+widthIn.value, 2, 40) || 10; layout(); });
     function clearPhoto() { S.photo = null; photo.hidden = true; canvas.hidden = false; widthRow.hidden = true; stage.classList.remove('photo'); file.value = ''; layout(); }
-    sizeSel.addEventListener('change', () => { if (S.sel) { S.sel.size = +sizeSel.value; layout(); } });
     frameSel.addEventListener('change', () => { if (S.sel) { S.sel.frame = frameSel.value; layout(); } });
     document.getElementById('viz-remove').addEventListener('click', () => remove(S.sel));
     document.getElementById('viz-guides').addEventListener('change', e => stage.classList.toggle('no-guides', !e.target.checked));

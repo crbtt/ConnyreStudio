@@ -1,4 +1,4 @@
-/* Scenes: stage scaling, adobe walls, vigas, farolitos, ristra, cholla, nicho titles, hour of day. */
+/* Scenes: stage scaling, adobe walls, vigas, farolitos, ristra, the truck wall's garden, nicho titles, hour of day. */
 
 const HOURS = {
   noon:  { ext: { base: '#D8A479', light: { az: 285, el: 56 } }, int: { base: '#E6C9A5', light: { az: 300, el: 48 } }, gnd: { base: '#B17C57', light: { az: 285, el: 56 } } },
@@ -82,7 +82,7 @@ const Scene = (() => {
       // a patch of better light on the plaster behind the copy: [cx, cy, rx, ry, strength]
       wash: [340, 440, 520, 340, .64],
       cracks: [[584, 520, -2.4, 9], [806, 520, -.7, 7], [806, 786, .5, 6], [880, 470, -2.7, 8], [1320, 470, -.4, 6], [120, 136, 1.4, 6]],
-      patches: [[200, 735, 92, 52], [1385, 330, 34, 46]],
+      patches: [[214, 774, 128, 30], [1392, 300, 24, 36]],
       splash: true },
     room: { w: 1440, h: 852, bottom: 676, seed: 23, kind: 'int', steps: [[0, 0]], flat: true,
       cracks: [[56, 420, 2.6, 5], [1384, 370, -.5, 5]], patches: [], splash: false },
@@ -91,7 +91,7 @@ const Scene = (() => {
       canales: [[930, 78]],
       wash: [1050, 370, 420, 250, .3],
       cracks: [[120, 420, 2.7, 8], [640, 420, -.3, 9], [1440, 300, 3.0, 6]],
-      patches: [[1330, 610, 70, 46]],
+      patches: [[1236, 676, 96, 22]],
       splash: true },
   };
 
@@ -225,78 +225,94 @@ const Scene = (() => {
     });
   }
 
+  // A ristra as they hang in Chimayó and Hatch: dried red chiles tied in bunches
+  // up a cord, so each one splays out from the core, tip down and out, thickest
+  // in the upper third and tapering to a point. The stems are buried in the
+  // bundle, so no green shows. It hangs from a loop of white raffia tied off in
+  // a bow with frayed tails.
   function buildRistra(host) {
-    const r = Plaster.rng(5);
-    let s = `<svg viewBox="-40 0 80 270" width="80" height="270"><defs>
-      <radialGradient id="chile" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#CB7458"/><stop offset=".45" style="stop-color:var(--clay)"/><stop offset="1" stop-color="#46190F"/></radialGradient>
-      <linearGradient id="stem" x1="0" x2="1"><stop offset="0" stop-color="#6E7A3A"/><stop offset="1" stop-color="#3B4320"/></linearGradient></defs>
-      <path d="M0 0 C 2 10, -2 20, 0 30" stroke="#8B7350" stroke-width="2.2" fill="none"/>`;
+    const r = Plaster.rng(5), f = v => v.toFixed(1);
+    let s = `<svg viewBox="-46 0 92 282" width="92" height="282" aria-hidden="true"><defs>
+      <radialGradient id="chile" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#D9765C"/><stop offset=".5" style="stop-color:var(--clay)"/><stop offset="1" stop-color="#5A1F12"/></radialGradient>
+      <radialGradient id="chile-dk" cx=".3" cy=".22" r=".95"><stop offset="0" stop-color="#97442F"/><stop offset=".5" stop-color="#6E2818"/><stop offset="1" stop-color="#34100A"/></radialGradient>
+      <linearGradient id="raffia" x1="0" x2="1"><stop offset="0" stop-color="#CDBF9E"/><stop offset=".45" stop-color="#F6EFDF"/><stop offset="1" stop-color="#D8CCAF"/></linearGradient></defs>`;
+    // the raffia loop it hangs from, strands a little apart
+    const strands = ['#F3EBD8', '#E2D6BB', '#FAF4E6', '#D9CCAE', '#EDE3CC'];
+    strands.forEach((c, i) => {
+      const d = (i - 2) * 1.3;
+      s += `<path d="M${f(-5 + d)} 34 C ${f(-13 + d)} ${f(10 - i)}, ${f(13 + d)} ${f(8 + i * .6)}, ${f(5 + d)} 34" fill="none" stroke="${c}" stroke-width="1.5"/>`;
+    });
+    // the chiles, bunch by bunch down the cord: fat glossy pods, more down than out
     const chiles = [];
-    for (let y = 26; y < 250; y += 7.5) {
-      const spread = 10 + Math.sin((y - 26) / 224 * Math.PI) * 14;
-      for (let k = 0; k < 3; k++) {
-        const a = (r() - .5) * 2, x = a * spread, rot = a * 32 + (r() - .5) * 18, len = 30 + r() * 12;
-        chiles.push({ x, y: y + r() * 4, rot, len, z: r() });
+    for (let y = 42; y < 250; y += 8.4) {
+      const t = (y - 42) / 208, R = 40 * (t < .22 ? .55 + .45 * t / .22 : 1 - .8 * Math.pow((t - .22) / .78, 1.3));
+      for (let k = 0; k < 4; k++) {
+        const side = k < 2 ? (k ? 1 : -1) : (r() - .5) * .6, th = side * (14 + r() * 44);
+        const sin = Math.max(.42, Math.abs(Math.sin(th * Math.PI / 180)));
+        const L = Math.min(42, Math.max(22, R / sin * (.85 + r() * .25)));
+        chiles.push({ x: (r() - .5) * 6, y: y + r() * 4, th, L, w: 2.4 + L * .13, bend: (r() - .5) * L * .3, z: k === 3 ? r() * .4 : r() });
       }
     }
-    chiles.sort((a, b) => a.z - b.z).forEach(c => {
-      s += `<g transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.rot.toFixed(1)})">
-        <path d="M-4 0 C -7 ${c.len * .35}, -4 ${c.len * .8}, 1 ${c.len} C 4 ${c.len * .75}, 7 ${c.len * .3}, 4 0 Z" fill="url(#chile)"/>
-        <path d="M-1 3 C -3 ${c.len * .35}, -2 ${c.len * .6}, 0 ${c.len * .75}" stroke="rgba(255,200,170,.35)" stroke-width="1.1" fill="none"/>
-        <path d="M-3.5 -1 L 3.5 -1 L 2 -5 L -2 -5 Z" fill="url(#stem)"/></g>`;
+    chiles.sort((p, q) => p.z - q.z).forEach(c => {
+      const { L, w, bend } = c, back = c.z < .3;
+      s += `<g transform="translate(${f(c.x)} ${f(c.y)}) rotate(${f(c.th)})">
+        <path d="M${f(-w * .8)} 0 C ${f(-w * 1.25)} ${f(L * .2)}, ${f(-w * .8 + bend * .3)} ${f(L * .66)}, ${f(bend)} ${f(L)} C ${f(w * .7 + bend * .4)} ${f(L * .62)}, ${f(w * 1.2)} ${f(L * .22)}, ${f(w * .8)} 0 Q 0 -3 ${f(-w * .8)} 0Z" fill="url(#${back ? 'chile-dk' : 'chile'})" stroke="rgba(52,14,7,.5)" stroke-width=".6"/>
+        <path d="M${f(w * .1)} ${f(L * .1)} q ${f(-w * .5)} ${f(L * .25)} ${f(-w * .1 + bend * .3)} ${f(L * .55)}" fill="none" stroke="rgba(52,12,6,.45)" stroke-width=".8"/>
+        ${back ? '' : `<path d="M${f(-w * .55)} ${f(L * .1)} C ${f(-w * .75)} ${f(L * .32)}, ${f(-w * .45 + bend * .2)} ${f(L * .55)}, ${f(-w * .15 + bend * .5)} ${f(L * .7)}" fill="none" stroke="rgba(255,226,206,.55)" stroke-width="1.3" stroke-linecap="round"/>`}</g>`;
     });
+    // the bow: wrapped tie, two loops, frayed tails
+    s += `<g fill="none" stroke-linecap="round">
+      <path d="M0 37 C -20 22, -30 44, -3 40" stroke="url(#raffia)" stroke-width="5"/><path d="M0 37 C -18 25, -26 42, -3 40" stroke="#F8F2E4" stroke-width="1.2"/>
+      <path d="M0 37 C 20 22, 30 44, 3 40" stroke="url(#raffia)" stroke-width="5"/><path d="M0 37 C 18 25, 26 42, 3 40" stroke="#F8F2E4" stroke-width="1.2"/>
+      <path d="M-2 41 C -8 50, -14 56, -16 66" stroke="#EFE6D2" stroke-width="3"/><path d="M-1 41 C -4 52, -6 60, -5 70" stroke="#DED1B5" stroke-width="2.4"/>
+      <path d="M2 41 C 9 50, 13 58, 17 64" stroke="#F4ECDA" stroke-width="3"/><path d="M1 42 C 5 52, 6 59, 9 71" stroke="#E4D8BD" stroke-width="2.2"/>
+      <path d="M-16 66 l-2 4 M-16 66 l1 4.5 M17 64 l3 3.5 M17 64 l0 4.5 M-5 70 l-1.5 3.5 M9 71 l1.5 3" stroke="#E9DFC8" stroke-width=".8"/></g>
+      <rect x="-6" y="32" width="12" height="12" rx="3" fill="url(#raffia)"/>
+      <path d="M-6 35.5 h12 M-6 38.5 h12 M-6 41.5 h12" stroke="#BFAF8C" stroke-width=".7"/>`;
     s += '</svg>';
     host.innerHTML = s;
   }
 
-  /* ---------- a tree cholla beyond the truck wall ---------- */
-  // Cylindropuntia imbricata, the cholla of the Rio Grande valley: jointed arms
-  // studded with tubercles, a few yellow fruits held over winter. One plant,
-  // mostly hidden by the parapet. Lit from the left at noon, rimmed from the
-  // right at cocktail hour; the light groups shift with --lx/--ly.
-  function buildCactus(host) {
-    // jointed arms as chains of points (local px; the parapet hides everything below y≈84)
-    const chains = [
-      [[75, 140], [74, 108], [76, 82]],                                  // trunk
-      [[75, 88], [58, 74], [44, 68], [36, 52], [33, 34]],               // left arm
-      [[44, 68], [27, 63], [19, 49]],
-      [[76, 82], [80, 62], [78, 44], [82, 27], [80, 12]],               // centre
-      [[78, 44], [95, 37], [103, 22]],
-      [[76, 90], [97, 78], [113, 73], [121, 57], [123, 40]],            // right arm
-      [[113, 73], [131, 69], [139, 56]],
-    ];
-    const widths = [17, 13, 11.5, 13.5, 11.5, 13, 11.5];
-    const f = v => v.toFixed(1), segs = [];
-    chains.forEach((c, ci) => c.slice(1).forEach((q, i) => segs.push([...c[i], ...q, widths[ci] * (1 - i * .03)])));
-    const line = ([x, y, x2, y2, w]) => `<path d="M${f(x)} ${f(y)} L${f(x2)} ${f(y2)}" stroke-width="${f(w)}"/>`;
-    // a segment slid sideways by k widths (+ is to the right of an upward joint), w times as thick
-    const off = (q, k, w) => { const [x, y, x2, y2, ww] = q, L = Math.hypot(x2 - x, y2 - y), nx = -(y2 - y) / L, ny = (x2 - x) / L; return [x + nx * ww * k, y + ny * ww * k, x2 + nx * ww * k, y2 + ny * ww * k, ww * w]; };
-    // tubercles in a diamond lattice down each joint, and the pale spines on them
-    let bumps = '', spines = '';
-    segs.forEach(([x, y, x2, y2, w]) => {
-      const L = Math.hypot(x2 - x, y2 - y), ux = (x2 - x) / L, uy = (y2 - y) / L;
-      for (let t = 3.5, k = 0; t < L - 2; t += 3.6, k++) for (const side of k % 2 ? [-.3, 0, .3] : [-.15, .15]) {
-        const px = x + ux * t - uy * w * side, py = y + uy * t + ux * w * side;
-        bumps += `<circle cx="${f(px)}" cy="${f(py)}" r="1.05"/>`;
-        spines += `<path d="M${f(px)} ${f(py)} l${f(-uy * 2.4 - ux)} ${f(ux * 2.4 - uy)}"/>`;
-      }
-    });
-    // the joints pinch a little where one segment meets the next
-    const knots = chains.flatMap((c, ci) => c.slice(1, -1).map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(widths[ci] * .5)}"/>`)).join('');
-    const fruit = [[33, 33], [103, 21], [139, 55], [80, 11]].map(([x, y]) => `<ellipse cx="${f(x + 1)}" cy="${f(y - 5)}" rx="4" ry="5" fill="#C9A540"/><ellipse cx="${f(x)}" cy="${f(y - 6.5)}" rx="1.5" ry="1.8" fill="#EAD27C"/>`).join('');
-    host.innerHTML = `<svg viewBox="0 0 150 140" width="150" height="140" aria-hidden="true"><g class="body" fill="none" stroke-linecap="round">
-      <g stroke="#5D7445">${segs.map(q => line(q)).join('')}</g>
-      <g fill="#3E5231" opacity=".35">${knots}</g>
-      <g class="lit-noon" style="transform:translate(calc(var(--lx) * -.1), calc(var(--ly) * -.03))">
-        <g stroke="#3D5130" opacity=".7">${segs.map(q => line(off(q, .22, .42))).join('')}</g>
-        <g stroke="#A9BA7E" opacity=".75">${segs.map(q => line(off(q, -.2, .3))).join('')}</g></g>
-      <g class="lit-dusk" style="transform:translate(calc(var(--lx) * -.03), 0)">
-        <g stroke="#34452A" opacity=".75">${segs.map(q => line(off(q, -.22, .46))).join('')}</g>
-        <g stroke="#C8996A" opacity=".6">${segs.map(q => line(off(q, .24, .26))).join('')}</g></g>
-      <g fill="#2C3A21" opacity=".55">${bumps}</g>
-      <g stroke="#EFE6CC" stroke-width=".7" opacity=".7">${spines}</g>
-      ${fruit}</g>
-      <g class="rim" fill="none" stroke="#FFB874" stroke-linecap="round" opacity=".85">${segs.map(q => line(off(q, .46, 1.4 / q[4]))).join('')}</g></svg>`;
+  /* ---------- the truck wall's landscaping ---------- */
+  // Where the wall meets the dirt: a few rocks and the succulents a Northern New
+  // Mexico yard keeps going on no water: Parry's agave, a soapweed yucca, and
+  // hens and chicks tucked between the stones. Kept low and muted, clear of the
+  // nicho, the copy and the luminarias. Lit from the hour's sun (--lx/--ly).
+  function buildGarden(host) {
+    const r = Plaster.rng(61), f = v => v.toFixed(1);
+    const rock = (cx, base, w, h, tone) => {
+      const pts = [];
+      for (let i = 0; i <= 10; i++) { const a = Math.PI * i / 10, j = .82 + r() * .3; pts.push([cx - Math.cos(a) * w / 2 * j, base - Math.sin(a) * h * j]); }
+      const d = 'M' + pts.map(p => f(p[0]) + ' ' + f(p[1])).join(' L') + 'Z';
+      return `<ellipse cx="${f(cx + 3)}" cy="${f(base + 1)}" rx="${f(w * .58)}" ry="3.2" fill="rgba(40,18,6,.35)"/>
+        <path d="${d}" fill="${tone}"/>
+        <path d="${d}" fill="url(#g-rockshade)"/>
+        <path d="M${f(cx - w * .36)} ${f(base - h * .55)} q${f(w * .2)} ${f(-h * .4)} ${f(w * .42)} ${f(-h * .3)}" stroke="rgba(255,240,215,.5)" stroke-width="1.6" fill="none" stroke-linecap="round" class="g-lit"/>`;
+    };
+    const rosette = (cx, base, s, n, spread, len, wid, col, mid, edge, tip) => {
+      let leaves = '';
+      const order = Array.from({ length: n }, (_, i) => -spread + 2 * spread * i / (n - 1)).sort((p, q) => Math.abs(q) - Math.abs(p));
+      order.forEach(a => {
+        const L = len * s * (1 - Math.abs(a) / (spread * 1.9)) * (.9 + r() * .2), W = wid * s, rad = (a + (r() - .5) * 6) * Math.PI / 180;
+        const tx = cx + Math.sin(rad) * L, ty = base - Math.cos(rad) * L, nx = Math.cos(rad) * W, ny = Math.sin(rad) * W;
+        const mx = cx + Math.sin(rad) * L * .45, my = base - Math.cos(rad) * L * .45;
+        leaves += `<path d="M${f(cx - nx * .5)} ${f(base - ny * .5)} Q${f(mx - nx)} ${f(my - ny)} ${f(tx)} ${f(ty)} Q${f(mx + nx)} ${f(my + ny)} ${f(cx + nx * .5)} ${f(base + ny * .5)}Z" fill="${col}" stroke="${edge}" stroke-width=".7"/>
+          <path d="M${f(cx)} ${f(base)} Q${f(mx)} ${f(my)} ${f(tx)} ${f(ty)}" stroke="${mid}" stroke-width="${f(W * .35)}" fill="none" opacity=".7"/>`
+          + (tip ? `<path d="M${f(tx)} ${f(ty)} l${f(Math.sin(rad) * 3.5)} ${f(-Math.cos(rad) * 3.5)}" stroke="${tip}" stroke-width="1.2" stroke-linecap="round"/>` : '');
+      });
+      return `<ellipse cx="${f(cx + 2)}" cy="${f(base + 1)}" rx="${f(len * s * .75)}" ry="3" fill="rgba(40,18,6,.3)"/>${leaves}`;
+    };
+    const agave = (cx, base, s) => rosette(cx, base, s, 13, 82, 36, 6.5, '#7D9A8C', '#A9C3B6', '#4E6A5E', '#3A2A1E');
+    const yucca = (cx, base, s) => rosette(cx, base, s, 26, 72, 58, 2.4, '#6F8A50', '#9CB26E', '#46592F', '#2E2418')
+      + Array.from({ length: 6 }, () => { const x = cx + (r() - .5) * 30 * s, y = base - 8 - r() * 20 * s; return `<path d="M${f(x)} ${f(y)} q${f((r() - .5) * 8)} ${f(-4 - r() * 5)} ${f((r() - .5) * 10)} ${f(-8 - r() * 6)}" stroke="#EFE6D0" stroke-width=".6" fill="none" opacity=".8"/>`; }).join('');
+    const hens = (cx, base, s) => [[-9, 0, .8], [0, -1, 1], [9, .5, .75]].map(([dx, dy, k]) => rosette(cx + dx * s, base + dy, s * k, 9, 70, 10, 3.6, '#8FA57C', '#B7C7A2', '#5C7050', '#B67C72')).join('');
+    host.innerHTML = `<svg viewBox="0 0 1440 820" width="1440" height="820" aria-hidden="true"><defs>
+      <linearGradient id="g-rockshade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#2a1206" stop-opacity=".38"/></linearGradient></defs>
+      ${rock(50, 708, 30, 13, '#B39B80')}${agave(84, 707, .95)}${rock(112, 709, 16, 8, '#9C8670')}
+      ${hens(668, 707, 1)}${rock(700, 709, 26, 11, '#C2A88A')}${rock(724, 710, 13, 7, '#A08A72')}
+      ${rock(1012, 709, 18, 8, '#B09A80')}${agave(1038, 707, .62)}
+      ${rock(1344, 709, 28, 12, '#B49C82')}${yucca(1386, 707, .9)}${hens(1420, 708, .8)}
+    </svg>`;
   }
 
   /* ---------- nicho titles ---------- */
@@ -307,7 +323,7 @@ const Scene = (() => {
       const w = WORK[hit.dataset.work], nicho = hit.parentElement, hang = nicho.querySelector('.hang');
       if (!w || !hang || nicho.querySelector('.niche-title')) return;
       const t = document.createElement('p');
-      t.className = 'niche-title'; t.setAttribute('aria-hidden', 'true'); t.textContent = w.title;
+      t.className = w.titled ? 'niche-title' : 'niche-title is-plate'; t.setAttribute('aria-hidden', 'true'); t.textContent = w.titled ? `“${w.title}”` : w.title;
       if (nicho.closest('.room-nichos')) hang.after(t); else hang.appendChild(t);
     });
   }
@@ -363,7 +379,7 @@ const Scene = (() => {
     document.querySelectorAll('.latillas').forEach(buildLatillas);
     document.querySelectorAll('[data-farolitos]').forEach(buildFarolitos);
     document.querySelectorAll('.ristra').forEach(buildRistra);
-    document.querySelectorAll('[data-cactus]').forEach(buildCactus);
+    document.querySelectorAll('[data-garden]').forEach(buildGarden);
     buildTitles();
     const beam = document.querySelector('.ceiling');
     if (beam) idle(() => beam.style.setProperty('--beam', `url(${Plaster.woodGrain(1440, 60, 8, [128, 86, 52])})`));

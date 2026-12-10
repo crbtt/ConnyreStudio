@@ -139,6 +139,56 @@ python3 -m http.server 5178 --directory site
   - The Inquire and See it on your wall buttons still refer to the truck painting (`r6c5`). Leave their targets as they are.
   - Re-check the copy block's layout and the contrast wash from 3.2 with the new, shorter heading.
 
+## 9. Shop the Gallery (formerly "The flat file")
+
+The gallery is the `#flat-file` section in `index.html`. Its cards are built in `js/site.js` (the `// flat file` block), its works come from `js/data.js`, and its styles are the `.flat-file`, `.ff-head`, `.sheets`, `.sheet`, `.sheet-cap` and `.chop` rules in `css/site.css`.
+
+- [x] **9.1 Rename it "Shop the Gallery".**
+  - Change the `<h2 id="ff-title">` text. The CSS already sets it in uppercase.
+  - Rename the section id to `#shop`, and update everything that points at it: the skip link, the nav's "Work" link and "All 30 works →" in the long room.
+  - Following any of those links should open the 30x30 Studies dropdown (9.3) and scroll to it.
+- [x] **9.2 Give the gallery a warmer, slightly brighter background.**
+  - The current color is `#EADBC3` under `grain.png`. Move it a little toward yellow-red and a little lighter, around `#F2DCBA`, and keep the grain.
+  - It must still read as a different room from Try it in your casita, and text on it must still pass AA contrast.
+- [x] **9.3 Split the gallery into three dropdowns.**
+  - Place them under the heading block, in this order: **Original Paintings**, **30x30 Studies**, **Original Fiber Works**.
+  - Build each one as a real disclosure: a `<details>`/`<summary>`, or a button with `aria-expanded` and `aria-controls`. It should have a clear open/closed chevron, be keyboard operable and have a visible focus ring.
+  - Each dropdown header shows the name in the heading style and its subtitle underneath:
+    - Original Paintings: "Painted with love, but also attitude"
+    - 30x30 Studies: "30 original 6"x6" studies completed in 30 days"
+    - Original Fiber Works: "Needle felted with merino wool by hand"
+  - The subtitle shows whether the dropdown is open or closed.
+  - **30x30 Studies** holds all 30 current works and is open by default. **Original Paintings** and **Original Fiber Works** start closed. When opened, each shows only "Coming soon", with no grid and no See more.
+- [x] **9.4 Replace the subtitle under the main heading.** It should read exactly:
+  > Open to see a piece up close, get the specs, or try it on your own wall. Join the Good Company subscription list to be first to know about limited edition print drops.
+- [x] **9.5 Link to Good Company.**
+  - Directly under that subtitle, add a link to the sign-up section (`#good-company`), for example "Join Good Company →".
+  - Style it as a direction link with the shared red button from 4.1.
+  - Following it should move focus to the email field.
+- [x] **9.6 Show two rows, then "See more".**
+  - Inside the 30x30 dropdown, show only the first two rows of cards, then a "See more" button.
+  - Rows depend on how many columns fit, so work out the count from the grid's live column count: two rows times the number of columns. Recalculate it on resize.
+  - "See more" reveals the rest and becomes "See fewer". When collapsing, scroll back to the dropdown header so the reader doesn't lose their place.
+  - Hide the button if everything already fits in two rows.
+  - The same logic should work for the other two dropdowns once they have works.
+- [x] **9.7 Make the white border on each card smaller so more cards fit per row.**
+  - `.sheet` padding is currently `12% 12% 8%`. Bring it to about half that.
+  - Lower the grid's minimum column width (`minmax(min(220px, 42vw), 1fr)`) so a 1440px screen fits at least one more card per row than it does now.
+  - The caption must still be readable, at 10px minimum.
+- [x] **9.8 Change the caption under each painting to title and year.**
+  - The caption becomes **title** on the left and **2026** on the right.
+  - Remove "No. NN" and "Connyre" from the caption.
+  - Add a `year: 2026` field to each work in `js/data.js` and read the year from there, not from a hard-coded string.
+  - For works without an artist-supplied title, show the placeholder **"Title"**. Define it once as a constant in `data.js` so it's easy to find and replace when Connyre sends the real titles.
+  - Use the same caption in the work panel (`.panel-sheet .sheet-cap` in `index.html`, filled by `open()` in `site.js`), and fill in the year where the panel says "Medium, size and year to come".
+- [x] **9.9 Replace the red "C" tag with sold dots and add "Available" tags.**
+  - Delete the `.chop` element from the cards and from the work panel, along with its CSS.
+  - Add a `sold` flag to `js/data.js`. It is **true** for plate numbers **9, 10, 11, 15, 19, 20, 21, 24, 25 and 29** (`w.n`, which is the "No." number) and false for the rest.
+  - **Sold:** place a small solid red dot (`--red-dot`) on a corner of the card's frame, the way a gallery marks a sold painting. Bottom right, sitting on the edge of the white border, reads most like a real sticker.
+  - **Not sold:** place a small **"Available"** tag at the top right of the card. Use the menu type style (uppercase, open tracking), keep it at least 10px, and make sure it doesn't cover the painting.
+  - Add the status to each card's accessible name, for example "By Morning There Will Be Stories, 2026, sold. Open details".
+  - The work panel shows the same dot or tag. Inquire stays available for sold works too, so people can ask about similar pieces.
+
 ---
 
 ## Verification (do this before calling it done)
@@ -153,5 +203,13 @@ python3 -m http.server 5178 --directory site
 8. Open each direction button and confirm it is red with white text and goes where it should.
 9. Turn on `prefers-reduced-motion` and confirm the page still makes sense when nothing moves.
 10. Confirm the console has no errors.
+11. In Shop the Gallery:
+    - the three dropdowns open and close with mouse and keyboard
+    - 30x30 Studies is open by default and shows exactly two rows before See more, at all three widths
+    - the other two dropdowns say Coming soon
+    - every subtitle matches this file word for word
+    - captions read title and 2026
+    - the ten sold plates have red dots and every other card says Available
+    - the nav, skip link and "All 30 works" all land on the open 30x30 dropdown
 
 Report anything you couldn't finish or weren't sure about, especially the Dalmatian plate id and the cut-out repaints in 7.2 and 7.3.
