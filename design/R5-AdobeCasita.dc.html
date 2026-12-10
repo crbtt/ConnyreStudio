@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#C9AE8C;-webkit-font-smoothing:antialiased}a{color:#A9472D;text-decoration:none}a:hover{color:#2E1F17}img{display:block}</style>
+</helmet>
+<div style="width:max-content;margin:0 auto;padding:48px;font-family:'Archivo',sans-serif;color:#2E1F17">
+<div data-screen-label="Casita desktop" style="width:1440px;flex-shrink:0;background:#E6D1B4;box-shadow:0 30px 80px -24px rgba(46,31,23,.4);overflow:hidden">
+
+<div data-screen-label="Hero facade" style="position:relative;height:900px;background:#A9CFD6;overflow:hidden">
+<div style="position:absolute;right:120px;top:40px;width:260px;height:260px;border-radius:50%;background:#F2D9A8"></div>
+<div style="position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:26px 56px;font-stretch:80%;font-size:13px;font-weight:600;letter-spacing:.14em;z-index:2">
+<img src="art/wordmark-red.png" alt="Connyre Studio" style="height:46px">
+<div style="display:flex;gap:40px"><span>WORK</span><span>SHOP</span><span>ABOUT</span><span>GOOD COMPANY</span></div>
+</div>
+<div style="position:absolute;left:840px;top:96px;width:520px;height:80px;background:url(art/grain.png),#D6A27A;border-radius:34px 46px 0 0 / 26px 30px 0 0"></div>
+<div style="position:absolute;left:0;right:0;top:136px;bottom:0;background:url(art/grain.png),#D6A27A;border-radius:40px 56px 0 0 / 28px 34px 0 0;box-shadow:inset 0 10px 0 rgba(255,236,210,.25)"></div>
+<div style="position:absolute;left:40px;right:40px;top:168px;display:flex;justify-content:space-between">
+<sc-for list="{{ vigas }}" as="v" hint-placeholder-count="12"><div style="width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#A8774C 0 20%,#7E5433 21% 27%,#A8774C 28% 50%,#6B4226 51%);box-shadow:5px 8px 8px rgba(80,44,20,.4)"></div></sc-for>
+</div>
+
+<div style="position:absolute;left:56px;top:250px;width:740px;display:flex;flex-direction:column;gap:28px">
+<h1 style="margin:0;font-size:84px;font-weight:850;font-stretch:125%;line-height:.92;letter-spacing:-.02em;text-transform:uppercase">Original art with a little <span style="color:#A9472D">mischief</span></h1>
+<p style="margin:0;font-size:19px;line-height:1.6;max-width:440px">Paintings, fiber work, and limited edition prints rooted in nostalgia, the work of a mother’s hands, and a little wild side.</p>
+</div>
+
+<div style="position:absolute;left:584px;top:524px;width:222px;height:262px;border-radius:30px 30px 8px 8px;background:#C48E66;box-shadow:inset 14px 16px 22px rgba(96,52,24,.45)"></div>
+<div style="position:absolute;left:600px;top:540px;width:190px;height:230px;border-radius:16px 16px 4px 4px;background:#3E8A8C;padding:14px;box-sizing:border-box;box-shadow:inset 0 0 0 3px #2F6E70">
+<div style="position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(180deg,#24170F,#4A2E1E);border-radius:8px 8px 2px 2px">
+<img ref="{{ peekRef }}" src="art/cut/snake-sprite.png" alt="" style="position:absolute;left:26px;bottom:-6px;width:110px;transform:translateY(100%)">
+<div style="position:absolute;left:50%;top:0;bottom:0;width:8px;margin-left:-4px;background:#3E8A8C"></div>
+<div style="position:absolute;left:0;right:0;top:46%;height:8px;background:#3E8A8C"></div>
+</div>
+<div style="position:absolute;left:-22px;right:-22px;bottom:-22px;height:20px;background:#C99670;border-radius:6px;box-shadow:0 8px 10px -4px rgba(96,52,24,.45)"></div>
+</div>
+
+<div onMouseEnter="{{ wakeSnake }}" style="position:absolute;left:880px;top:240px;width:440px;height:580px;background:#C48E66;border-radius:220px 220px 0 0;box-shadow:inset 26px 30px 40px rgba(96,52,24,.5),inset 8px 12px 8px rgba(96,52,24,.25);cursor:pointer">
+<img src="art/cut/snake-empty.png" alt="Snake in the Glass" style="position:absolute;left:70px;top:224px;width:300px;height:300px;box-shadow:-10px 22px 24px -6px rgba(60,30,15,.55)">
+</div>
+<img ref="{{ snakeRef }}" src="art/cut/snake-sprite.png" alt="" style="position:absolute;left:983px;top:481px;width:225px;height:270px;z-index:5;pointer-events:none;will-change:transform">
+
+<div style="position:absolute;left:0;right:0;top:820px;bottom:0;background:#B85A3C;box-shadow:inset 0 10px 0 #C96A4A;display:flex;justify-content:space-between;align-items:center;padding:10px 56px 0;color:#F4E7D4;font-stretch:75%;font-size:12px;font-weight:600;letter-spacing:.16em">
+<span>WALK THROUGH THE HOUSE ↓</span><span>SNAKE IN THE GLASS · PLATE 20</span>
+</div>
+</div>
+
+<div data-screen-label="Long room" ref="{{ roomRef }}" onMouseMove="{{ roomMove }}" onMouseLeave="{{ roomLeave }}" style="position:relative;background:url(art/grain.png),#E2C29E;padding:120px 56px 0">
+<div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:56px"><h2 style="margin:0;font-size:64px;font-weight:800;font-stretch:125%;line-height:.95;text-transform:uppercase">The long room</h2><span style="font-stretch:75%;font-size:13px;font-weight:600;letter-spacing:.14em">ALL 30 WORKS →</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,305px);gap:36px;align-items:end">
+<div style="height:420px;background:#D2A982;border-radius:999px 999px 0 0;box-shadow:inset 18px 22px 26px rgba(96,52,24,.45);display:flex;align-items:flex-end;justify-content:center;padding-bottom:36px;box-sizing:border-box"><img src="art/r4c1.png" alt="" style="width:220px;height:220px;box-shadow:-6px 14px 14px -4px rgba(60,30,15,.5)"></div>
+<div style="height:380px;background:#D2A982;box-shadow:inset 18px 22px 26px rgba(96,52,24,.45);display:flex;align-items:flex-end;justify-content:center;padding-bottom:36px;box-sizing:border-box"><img src="art/r6c4.png" alt="" style="width:220px;height:220px;box-shadow:-6px 14px 14px -4px rgba(60,30,15,.5)"></div>
+<div style="height:380px;background:#D2A982;box-shadow:inset 18px 22px 26px rgba(96,52,24,.45);display:flex;align-items:flex-end;justify-content:center;padding-bottom:36px;box-sizing:border-box"><img src="art/r3c2.png" alt="" style="width:220px;height:220px;box-shadow:-6px 14px 14px -4px rgba(60,30,15,.5)"></div>
+<div style="height:420px;background:#D2A982;border-radius:999px 999px 0 0;box-shadow:inset 18px 22px 26px rgba(96,52,24,.45);display:flex;align-items:flex-end;justify-content:center;padding-bottom:36px;box-sizing:border-box"><div ref="{{ foxHomeRef }}" style="position:relative;width:220px;height:220px"><img src="art/cut/fox-empty.png" alt="" style="width:220px;height:220px;box-shadow:-6px 14px 14px -4px rgba(60,30,15,.5)"><img ref="{{ foxRef }}" src="art/cut/fox-sprite-clean.png" alt="" style="position:absolute;left:35px;top:27px;width:161px;height:165px;z-index:10;will-change:transform"></div></div>
+</div>
+<div style="height:56px;margin:0 -56px;background:#CF9C74;border-radius:18px 18px 0 0;box-shadow:inset 0 8px 0 rgba(255,236,210,.3)"></div>
+<div style="height:150px;margin:0 -56px;background:repeating-linear-gradient(90deg,#B85A3C 0 118px,#A64D31 118px 122px),#B85A3C;box-shadow:inset 0 14px 18px -8px rgba(60,25,10,.45)"></div>
+<div style="display:grid;grid-template-columns:repeat(4,305px);gap:36px;padding:28px 0 96px">
+<div style="display:flex;justify-content:space-between;gap:16px;align-items:baseline"><span style="font-size:17px;font-weight:500;line-height:1.3">Plate 16</span><span style="font-stretch:75%;font-size:12px;font-weight:600;letter-spacing:.12em;color:#A9472D">16</span></div>
+<div style="display:flex;justify-content:space-between;gap:16px;align-items:baseline"><span style="font-size:17px;font-weight:500;line-height:1.3">By Morning There Will Be Stories</span><span style="font-stretch:75%;font-size:12px;font-weight:600;letter-spacing:.12em;color:#A9472D">29</span></div>
+<div style="display:flex;justify-content:space-between;gap:16px;align-items:baseline"><span style="font-size:17px;font-weight:500;line-height:1.3">Wanted for Stealing Hearts and Occasionally Livestock</span><span style="font-stretch:75%;font-size:12px;font-weight:600;letter-spacing:.12em;color:#A9472D">12</span></div>
+<div style="display:flex;justify-content:space-between;gap:16px;align-items:baseline"><span style="font-size:17px;font-weight:500;line-height:1.3">Plate 14</span><span style="font-stretch:75%;font-size:12px;font-weight:600;letter-spacing:.12em;color:#A9472D">14</span></div>
+</div>
+</div>
+
+<div data-screen-label="Truck wall" ref="{{ truckSecRef }}" style="position:relative;height:800px;background:#A9CFD6;overflow:hidden">
+<div style="position:absolute;left:0;right:0;top:60px;bottom:0;background:url(art/grain.png),#D6A27A;border-radius:56px 40px 0 0 / 34px 28px 0 0"></div>
+<div onMouseEnter="{{ takeTruck }}" style="position:absolute;left:120px;top:140px;width:520px;height:560px;background:#C48E66;border-radius:260px 260px 0 0;box-shadow:inset 26px 30px 40px rgba(96,52,24,.5),inset 8px 12px 8px rgba(96,52,24,.25);cursor:pointer">
+<img src="art/cut/truck-empty.png" alt="Don’t Tell Mom We Took Her Truck" style="position:absolute;left:70px;top:120px;width:380px;height:380px;box-shadow:-10px 22px 24px -6px rgba(60,30,15,.55)">
+</div>
+<div style="position:absolute;left:740px;top:220px;width:600px;display:flex;flex-direction:column;gap:24px">
+<span style="font-stretch:75%;font-size:12px;font-weight:600;letter-spacing:.16em;color:#A9472D">PLATE 30</span>
+<h2 style="margin:0;font-size:72px;font-weight:850;font-stretch:125%;line-height:.92;text-transform:uppercase">Don’t Tell Mom We Took Her Truck</h2>
+<span style="font-stretch:75%;font-size:13px;font-weight:600;letter-spacing:.14em">INQUIRE →</span>
+</div>
+<div ref="{{ dustWrapRef }}" style="position:absolute;left:215px;top:400px;width:355px;height:214px;pointer-events:none;z-index:4">
+<sc-for list="{{ dust }}" as="d" hint-placeholder-count="7"><div style="position:absolute;left:-10px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:#E9CFAE;opacity:0"></div></sc-for>
+</div>
+<div ref="{{ truckRef }}" style="position:absolute;left:215px;top:398px;width:355px;height:214px;pointer-events:none;z-index:5;will-change:transform">
+<div ref="{{ truckShadowRef }}" style="position:absolute;left:20px;right:10px;bottom:-12px;height:16px;border-radius:50%;background:rgba(70,35,15,.35);opacity:0"></div>
+<img src="art/cut/truck-sprite.png" alt="" style="position:relative;width:355px;height:214px">
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:#B85A3C;box-shadow:inset 0 10px 0 #C96A4A"></div>
+</div>
+
+<div data-screen-label="About" style="background:#5F8E8A;color:#F4E7D4;padding:112px 56px;display:grid;grid-template-columns:380px 1fr;gap:96px;align-items:center">
+<div style="padding:18px;background:#3E8A8C;border-radius:190px 190px 6px 6px;box-shadow:inset 0 0 0 3px #2F6E70"><div style="aspect-ratio:4/5;background:#4C7672;border-radius:172px 172px 2px 2px;box-shadow:inset 22px 22px 30px rgba(20,40,38,.45);display:flex;align-items:center;justify-content:center;font-stretch:75%;font-size:12px;letter-spacing:.14em">PORTRAIT IN THE WINDOW</div></div>
+<div style="display:flex;flex-direction:column;gap:24px"><p style="margin:0;font-size:52px;font-weight:300;font-stretch:110%;line-height:1.05">She hopes you take your joy very, very seriously.</p><span style="font-size:19px;line-height:1.65;max-width:640px">Connyre is a firm believer that intellectual curiosity and admiration for the tough work of living are made stronger by humor. Her work draws on a childhood in New Mexico and her family’s Wyoming roots.</span><span style="font-stretch:75%;font-size:13px;font-weight:600;letter-spacing:.14em">PS: IT’S PRONOUNCED LIKE “CONNOR”</span></div>
+</div>
+
+<div data-screen-label="Footer" style="background:#2E1F17;color:#F4E7D4;padding:96px 56px 36px;display:flex;flex-direction:column;gap:80px">
+<div style="display:grid;grid-template-columns:1fr 500px;gap:96px;align-items:end"><div style="display:flex;flex-direction:column;gap:18px"><span style="font-size:76px;font-weight:850;font-stretch:125%;line-height:.9;text-transform:uppercase">Good Company</span><span style="font-size:18px;line-height:1.6;color:#D8C3A6;max-width:560px">The 100 founding members of the Connyre Studio collectors circle will receive a one time edition postcard. No second chances. No reprints.</span></div><div style="display:flex;gap:10px;font-stretch:80%;font-size:13px;font-weight:600;letter-spacing:.12em"><div style="flex:1;border-bottom:2px solid #F4E7D4;padding:14px 0;color:#A8927A">YOUR EMAIL *</div><div style="background:#B85A3C;padding:16px 24px">SIGN UP</div></div></div>
+<div style="display:flex;justify-content:space-between;font-stretch:75%;font-size:12px;font-weight:600;letter-spacing:.14em;color:#A8927A"><span>HOWDY@CONNYRE.STUDIO</span><span>TAKE JOY SERIOUSLY.</span><span>© 2027 CONNYRE</span></div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;motion&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;hover&quot;,&quot;still&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;'auto'|'hover'|'still'&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;speed&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0.5,&quot;max&quot;:2,&quot;step&quot;:0.1,&quot;default&quot;:1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Motion&quot;}}">
+class Component extends DCLogic {
+  snakeRef = React.createRef(); peekRef = React.createRef();
+  roomRef = React.createRef(); foxRef = React.createRef(); foxHomeRef = React.createRef();
+  truckSecRef = React.createRef(); truckRef = React.createRef(); truckShadowRef = React.createRef(); dustWrapRef = React.createRef();
+  sn = { t0: null, last: -1000 }; tk = { t0: null, last: -1000 }; fx = { x: 0, dir: -1, dist: 0, mouse: null };
+  componentDidMount() {
+    let prev = performance.now();
+    const loop = now => { const dt = Math.min(.05, (now - prev) / 1000); prev = now; try { this.tick(now, dt); } catch (e) {} this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  mode() { return this.props.motion ?? 'auto'; }
+  sp() { return this.props.speed ?? 1; }
+  tick(now, dt) { this.snake(now); this.fox(dt); this.truck(now); }
+  snake(now) {
+    const el = this.snakeRef.current, pk = this.peekRef.current; if (!el || !pk) return;
+    const s = this.sn, m = this.mode();
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), io = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    if (m === 'still') { s.t0 = null; el.style.transform = ''; el.style.opacity = 1; pk.style.transform = 'translateY(100%)'; return; }
+    if (s.t0 == null && m === 'auto' && now - s.last > 4500) s.t0 = now;
+    let tf = '', op = 1, py = 100;
+    if (s.t0 != null) {
+      const t = (now - s.t0) / 1000 * this.sp();
+      const P = [[0, 0], [-40, 220], [-330, 240], [-401, 39]];
+      const bez = u => { const v = 1 - u; return [0, 1].map(i => v*v*v*P[0][i] + 3*v*v*u*P[1][i] + 3*v*u*u*P[2][i] + u*u*u*P[3][i]); };
+      const travel = (u, back) => { const [x, y] = bez(u); const sc = 1 - .58 * u; const w = Math.sin(t * 10) * 12 * (1 - u * .5); return `translate(${x}px,${y}px) rotate(${w}deg) scale(${sc})`; };
+      if (t < 1.2) { const u = io(t / 1.2); tf = `perspective(900px) rotateY(${u * 360}deg) scale(${1 + Math.sin(u * Math.PI) * .1})`; }
+      else if (t < 4.2) { const u = io((t - 1.2) / 3); tf = travel(u); op = u > .9 ? (1 - u) / .1 : 1; }
+      else if (t < 7.6) { op = 0; py = t < 4.9 ? 100 - 68 * io((t - 4.2) / .7) : t < 7 ? 32 + Math.sin((t - 4.9) * 4) * 3 : 32 + 68 * io((t - 7) / .6); }
+      else if (t < 10.6) { const u = io((t - 7.6) / 3); tf = travel(1 - u); op = u < .1 ? u / .1 : 1; }
+      else if (t < 11.6) { const u = io(t - 10.6); tf = `perspective(900px) rotateY(${-u * 360}deg)`; }
+      else { s.t0 = null; s.last = now; }
+    }
+    el.style.transform = tf; el.style.opacity = op; pk.style.transform = `translateY(${py}%)`;
+  }
+  fox(dt) {
+    const el = this.foxRef.current, home = this.foxHomeRef.current, room = this.roomRef.current; if (!el || !home || !room) return;
+    const f = this.fx, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    if (this.mode() === 'still') { f.x = 0; el.style.transform = ''; return; }
+    const hr = home.getBoundingClientRect(), k = hr.width / home.offsetWidth || 1;
+    let target;
+    if (f.mouse != null) { target = clamp((f.mouse - (hr.left + hr.width / 2)) / k, -1100, 0); if (target > -70) target = 0; }
+    else { const rr = room.getBoundingClientRect(), vh = window.innerHeight; const p = clamp((vh * .75 - rr.top) / (rr.height * .9), 0, 1); target = -clamp((p - .25) / .7, 0, 1) * 1080; }
+    const d = target - f.x, step = Math.sign(d) * Math.min(Math.abs(d), 300 * this.sp() * dt);
+    f.x += step; const moving = Math.abs(step) > .3;
+    if (moving) { f.dir = Math.sign(step); f.dist += Math.abs(step); }
+    const a = clamp(Math.abs(f.x) / 110, 0, 1); if (a === 0) f.dir = -1;
+    const sm = a * a * (3 - 2 * a);
+    const y = 179 * sm - Math.sin(Math.PI * a) * 80;
+    const bob = moving && a >= 1 ? -Math.abs(Math.sin(f.dist / 20)) * 10 : 0;
+    const rot = moving && a >= 1 ? Math.sin(f.dist / 20) * 3 : 0;
+    el.style.transform = `translate(${f.x}px,${y + bob}px) rotate(${rot}deg) scaleX(${f.dir > 0 ? -1 : 1})`;
+  }
+  truck(now) {
+    const el = this.truckRef.current, sh = this.truckShadowRef.current, dw = this.dustWrapRef.current, sec = this.truckSecRef.current; if (!el || !sec || !dw) return;
+    const T = this.tk, m = this.mode(), puffs = dw.children;
+    if (m === 'still') { T.t0 = null; el.style.transform = ''; sh.style.opacity = 0; for (const p of puffs) p.style.opacity = 0; return; }
+    if (T.t0 == null && m === 'auto' && now - T.last > 4000) { const r = sec.getBoundingClientRect(); if (r.top < window.innerHeight * .65 && r.bottom > window.innerHeight * .3) T.t0 = now; }
+    let x = 0, y = 0, driving = false; const t = T.t0 == null ? 0 : (now - T.t0) / 1000 * this.sp();
+    if (T.t0 != null) {
+      if (t < .7) y = Math.sin(t * 90) * 1.6;
+      else if (t < 2.9) { const u = (t - .7) / 2.2; x = 1300 * u * u; y = Math.sin(t * 30) * 1.5; driving = true; }
+      else if (t < 4.4) x = 1300;
+      else if (t < 6.9) { const u = (t - 4.4) / 2.5; x = -620 * Math.pow(1 - u, 2); y = Math.sin(t * 30) * 1.5; driving = u < .9; }
+      else { T.t0 = null; T.last = now; }
+    }
+    el.style.transform = `translate(${x}px,${y}px)`;
+    sh.style.opacity = Math.abs(x) > 30 ? 1 : 0;
+    for (let i = 0; i < puffs.length; i++) {
+      const ph = ((t * 2.4) + i / puffs.length) % 1, p = puffs[i];
+      p.style.opacity = driving ? (1 - ph) * .8 : 0;
+      p.style.transform = `translate(${x - ph * 90}px,${-ph * 34}px) scale(${.4 + ph * 1.2})`;
+    }
+  }
+  renderVals() {
+    return {
+      vigas: Array.from({ length: 12 }, (_, i) => i),
+      dust: Array.from({ length: 7 }, (_, i) => i),
+      snakeRef: this.snakeRef, peekRef: this.peekRef, roomRef: this.roomRef, foxRef: this.foxRef, foxHomeRef: this.foxHomeRef,
+      truckSecRef: this.truckSecRef, truckRef: this.truckRef, truckShadowRef: this.truckShadowRef, dustWrapRef: this.dustWrapRef,
+      wakeSnake: () => { if (this.sn.t0 == null && this.mode() !== 'still') this.sn.t0 = performance.now(); },
+      takeTruck: () => { if (this.tk.t0 == null && this.mode() !== 'still') this.tk.t0 = performance.now(); },
+      roomMove: e => { this.fx.mouse = e.clientX; },
+      roomLeave: () => { this.fx.mouse = null; }
+    };
+  }
+}
+</script>
+</body>
+</html>
