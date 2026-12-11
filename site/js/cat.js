@@ -15,7 +15,7 @@ const Cat = (() => {
   // stage px the head moves through: hidden behind the wall, peeking, all the way up
   const HIDE = 92, PEEK = 22, UP = 0;
   const PAW_DOWN = 0, PAW_UP = -48;
-  let visible = false, t0 = -1, next = performance.now() + 2500;
+  let visible = false, t0 = -1, next = performance.now() + 1200;
 
   function cutHead(img, canvas) {
     const { x, y, w, h } = CROP, g = canvas.getContext('2d', { willReadFrequently: true });
@@ -96,7 +96,7 @@ const Cat = (() => {
       paw.style.transform = `translateY(${py.toFixed(1)}px) rotate(${(-6 * (py / PAW_UP)).toFixed(1)}deg)`;
       tongue.style.opacity = tg.toFixed(2);
       tongue.style.transform = `translateY(${(tg * 1.5).toFixed(1)}px) scaleY(${(.6 + tg * .6).toFixed(2)})`;
-      if (t >= T.down) { t0 = -1; next = now + 9000 + Math.random() * 7000; }
+      if (t >= T.down) { t0 = -1; next = now + 3500 + Math.random() * 3500; }
     }
     requestAnimationFrame(frame);
   }

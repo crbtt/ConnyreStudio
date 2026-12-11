@@ -10,6 +10,7 @@ const SIGNUP_ENDPOINT = '';
   Creatures.init();
   Viz.init();
   Cat.init();
+  Hares.init();
 
   // Shop the Gallery: three dropdowns. Each holds the works of its series, two rows
   // at a time behind "See more"; an empty series just says "Coming soon".
@@ -77,7 +78,8 @@ const SIGNUP_ENDPOINT = '';
     document.getElementById('panel-specs').textContent = [w.medium, w.size && `${w.size}″ × ${w.size}″`, w.year].filter(Boolean).join(' · ');
     document.getElementById('panel-meta').textContent = SERIES[w.series].name;
     document.getElementById('panel-title').textContent = w.title;
-    document.getElementById('panel-buy').href = BUY(w);
+    // a sold work can't be bought: no Buy now button, only the Sold tag
+    const buy = document.getElementById('panel-buy'); buy.href = BUY(w); buy.hidden = w.sold;
     if (!panel.open) panel.showModal();
     history.replaceState(null, '', `#work/${w.no}`);
   }

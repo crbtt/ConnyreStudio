@@ -215,7 +215,8 @@ const Scene = (() => {
     if (id === 'hero-top') { const p = profile(WALLS.hero.steps, 0, 1440, WALLS.hero.seed); for (let x = 70; x < 1400; x += 64) { const q = p[Math.round(x / 8)]; pts.push([x, q[1] - 26]); } }
     // along the bottom edge of the ground strip, below the line its text sits on (css: .ground)
     if (id === 'hero-ground') for (let x = 40; x < 1440; x += 96) pts.push([x, 872]);
-    if (id === 'truck-ground') for (let x = 700; x < 1440; x += 96) pts.push([x, 722]);
+    // along the front edge of the road, well below the line the truck's wheels run on (creatures.js ROAD = 752)
+    if (id === 'truck-ground') for (let x = 700; x < 1440; x += 96) pts.push([x, 786]);
     pts.forEach(([x, y], i) => {
       const f = document.createElement('div');
       f.className = 'faro';
@@ -228,24 +229,42 @@ const Scene = (() => {
   // A ristra as they hang in Chimayó and Hatch: dried red chiles tied in bunches
   // up a cord, so each one splays out from the core, tip down and out, thickest
   // in the upper third and tapering to a point. The stems are buried in the
-  // bundle, so no green shows. It hangs from a loop of white raffia tied off in
-  // a bow with frayed tails.
+  // bundle, so no green shows. The top is a tassel of pale raffia: a cord to
+  // hang it by, a short tuft standing up, a tight wrapped neck, and below it the
+  // strands flare out and spill down over the shoulders of the top chiles.
   function buildRistra(host) {
     const r = Plaster.rng(5), f = v => v.toFixed(1);
     let s = `<svg viewBox="-46 0 92 282" width="92" height="282" aria-hidden="true"><defs>
       <radialGradient id="chile" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#D9765C"/><stop offset=".5" style="stop-color:var(--clay)"/><stop offset="1" stop-color="#5A1F12"/></radialGradient>
       <radialGradient id="chile-dk" cx=".3" cy=".22" r=".95"><stop offset="0" stop-color="#97442F"/><stop offset=".5" stop-color="#6E2818"/><stop offset="1" stop-color="#34100A"/></radialGradient>
       <linearGradient id="raffia" x1="0" x2="1"><stop offset="0" stop-color="#CDBF9E"/><stop offset=".45" stop-color="#F6EFDF"/><stop offset="1" stop-color="#D8CCAF"/></linearGradient></defs>`;
-    // the raffia loop it hangs from, strands a little apart
-    const strands = ['#F3EBD8', '#E2D6BB', '#FAF4E6', '#D9CCAE', '#EDE3CC'];
-    strands.forEach((c, i) => {
-      const d = (i - 2) * 1.3;
-      s += `<path d="M${f(-5 + d)} 34 C ${f(-13 + d)} ${f(10 - i)}, ${f(13 + d)} ${f(8 + i * .6)}, ${f(5 + d)} 34" fill="none" stroke="${c}" stroke-width="1.5"/>`;
-    });
+    // the raffia tassel, in strands; some of the skirt falls behind the chiles, most in front
+    const RAF = ['#F6F0E2', '#ECE2CB', '#FBF7EE', '#E0D3B5', '#F1E8D4', '#D8C9A8'];
+    const strand = (x0, y0, ang, L, curl, wd) => {
+      const a = ang * Math.PI / 180, x1 = x0 + Math.sin(a) * L, y1 = y0 + Math.cos(a) * L;
+      const cx = x0 + Math.sin(a) * L * .5 + curl, cy = y0 + Math.cos(a) * L * .5;
+      const c = RAF[Math.floor(r() * RAF.length)];
+      return `<path d="M${f(x0)} ${f(y0)} Q${f(cx)} ${f(cy)} ${f(x1)} ${f(y1)}" stroke="${c}" stroke-width="${f(wd)}" fill="none" stroke-linecap="round"/>`
+        + (r() < .35 ? `<path d="M${f(x1)} ${f(y1)} l${f(Math.sin(a + .5) * 2.5)} ${f(Math.cos(a + .5) * 2.5)}" stroke="${c}" stroke-width=".6" fill="none"/>` : '');
+    };
+    const NECK = 24, SKIRT = 31;
+    let skirtBack = '', skirtFront = '', tuft = '';
+    for (let i = 0; i < 26; i++) { const ang = -80 + 160 * r(); skirtBack += strand((r() - .5) * 5, SKIRT, ang, 12 + r() * 14 * (1 - Math.abs(ang) / 160), (r() - .5) * 5, 1 + r() * .8); }
+    for (let i = 0; i < 84; i++) {
+      // the skirt bursts out all round and down, spread evenly, the outer strands
+      // shorter and lifted by the chiles under them; the longest fall over the front
+      const u = (i % 21) / 10 - 1 + (r() - .5) * .08, ang = u * 96 + (r() - .5) * 10;
+      const L = (15 + r() * 15) * (1 - Math.abs(u) * .3);
+      skirtFront += strand(u * 4.5, SKIRT - 1 + r() * 2, ang, L, (r() - .5) * 7, .7 + r() * .9);
+    }
+    for (let i = 0; i < 18; i++) { const ang = 180 + (r() - .5) * 70; tuft += strand((r() - .5) * 4, NECK + 1, ang, 7 + r() * 8, (r() - .5) * 4, .8 + r() * .7); }
+    // the cord it hangs by
+    s += `<path d="M-2.2 ${NECK} C -6 14, -4 3, 0 1.5 C 4 3, 6 14, 2.2 ${NECK}" fill="none" stroke="#B9A57E" stroke-width="1.3"/>`;
+    s += `<g>${tuft}</g><g>${skirtBack}</g>`;
     // the chiles, bunch by bunch down the cord: fat glossy pods, more down than out
     const chiles = [];
-    for (let y = 42; y < 250; y += 8.4) {
-      const t = (y - 42) / 208, R = 40 * (t < .22 ? .55 + .45 * t / .22 : 1 - .8 * Math.pow((t - .22) / .78, 1.3));
+    for (let y = 36; y < 250; y += 8.2) {
+      const t = (y - 36) / 214, R = 40 * (t < .22 ? .55 + .45 * t / .22 : 1 - .8 * Math.pow((t - .22) / .78, 1.3));
       for (let k = 0; k < 4; k++) {
         const side = k < 2 ? (k ? 1 : -1) : (r() - .5) * .6, th = side * (14 + r() * 44);
         const sin = Math.max(.42, Math.abs(Math.sin(th * Math.PI / 180)));
@@ -260,15 +279,10 @@ const Scene = (() => {
         <path d="M${f(w * .1)} ${f(L * .1)} q ${f(-w * .5)} ${f(L * .25)} ${f(-w * .1 + bend * .3)} ${f(L * .55)}" fill="none" stroke="rgba(52,12,6,.45)" stroke-width=".8"/>
         ${back ? '' : `<path d="M${f(-w * .55)} ${f(L * .1)} C ${f(-w * .75)} ${f(L * .32)}, ${f(-w * .45 + bend * .2)} ${f(L * .55)}, ${f(-w * .15 + bend * .5)} ${f(L * .7)}" fill="none" stroke="rgba(255,226,206,.55)" stroke-width="1.3" stroke-linecap="round"/>`}</g>`;
     });
-    // the bow: wrapped tie, two loops, frayed tails
-    s += `<g fill="none" stroke-linecap="round">
-      <path d="M0 37 C -20 22, -30 44, -3 40" stroke="url(#raffia)" stroke-width="5"/><path d="M0 37 C -18 25, -26 42, -3 40" stroke="#F8F2E4" stroke-width="1.2"/>
-      <path d="M0 37 C 20 22, 30 44, 3 40" stroke="url(#raffia)" stroke-width="5"/><path d="M0 37 C 18 25, 26 42, 3 40" stroke="#F8F2E4" stroke-width="1.2"/>
-      <path d="M-2 41 C -8 50, -14 56, -16 66" stroke="#EFE6D2" stroke-width="3"/><path d="M-1 41 C -4 52, -6 60, -5 70" stroke="#DED1B5" stroke-width="2.4"/>
-      <path d="M2 41 C 9 50, 13 58, 17 64" stroke="#F4ECDA" stroke-width="3"/><path d="M1 42 C 5 52, 6 59, 9 71" stroke="#E4D8BD" stroke-width="2.2"/>
-      <path d="M-16 66 l-2 4 M-16 66 l1 4.5 M17 64 l3 3.5 M17 64 l0 4.5 M-5 70 l-1.5 3.5 M9 71 l1.5 3" stroke="#E9DFC8" stroke-width=".8"/></g>
-      <rect x="-6" y="32" width="12" height="12" rx="3" fill="url(#raffia)"/>
-      <path d="M-6 35.5 h12 M-6 38.5 h12 M-6 41.5 h12" stroke="#BFAF8C" stroke-width=".7"/>`;
+    // the skirt over the top chiles, a soft shadow under it, then the wrapped neck
+    s += `<ellipse cx="0" cy="${SKIRT + 10}" rx="22" ry="10" fill="rgba(60,20,8,.22)"/><g>${skirtFront}</g>
+      <path d="M-4.6 ${NECK - 1} L4.6 ${NECK - 1} L5.4 ${SKIRT + 1} L-5.4 ${SKIRT + 1}Z" fill="url(#raffia)"/>
+      <path d="M-4.8 ${NECK + 1.4} H4.8 M-5 ${NECK + 3.6} H5 M-5.2 ${NECK + 5.8} H5.2" stroke="#A8936C" stroke-width=".8"/>`;
     s += '</svg>';
     host.innerHTML = s;
   }

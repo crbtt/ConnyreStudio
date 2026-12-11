@@ -271,12 +271,13 @@ const Plaster = (() => {
 
   /* Side grain of a weathered log or rough-sawn board: long fibres that bend
      around knots, faint latewood lines, sun-grey patches, checks along the length. */
-  function woodGrain(w = 600, h = 80, seed = 3, tone = [150, 104, 64]) {
-    const N = noise(seed), r = rng(seed), grey = [140, 128, 114];
-    const knots = Array.from({ length: Math.max(1, Math.round(w / 380 * (1 + r()))) }, () => {
+  // o: { knots: false } for clear stock, { checks: false } for no splits, { weather: 0 } for no greying
+  function woodGrain(w = 600, h = 80, seed = 3, tone = [150, 104, 64], o = {}) {
+    const N = noise(seed), r = rng(seed), grey = [140, 128, 114], weather = o.weather ?? 1;
+    const knots = Array.from({ length: o.knots === false ? 0 : Math.max(1, Math.round(w / 380 * (1 + r()))) }, () => {
       const rx = 3 + r() * 6; return { x: r() * w, y: h * (.2 + r() * .6), rx, ry: rx * (.55 + r() * .25) };
     });
-    const checks = Array.from({ length: Math.round(w / 160) }, () => ({ x: r() * w, len: 50 + r() * 220, y: h * (.2 + r() * .6), w: .8 + r() * 1.4 }));
+    const checks = Array.from({ length: o.checks === false ? 0 : Math.round(w / 160) }, () => ({ x: r() * w, len: 50 + r() * 220, y: h * (.2 + r() * .6), w: .8 + r() * 1.4 }));
     const H = new Float32Array(w * h), A = new Float32Array(w * h * 3);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       let v = y + (N.fbm(x / 170, y / 36, 3) - .5) * 9, knot = 0;
@@ -287,7 +288,7 @@ const Plaster = (() => {
       }
       const streak = N.fbm(x * .011, v * .85, 4), fine = N.n(x * .09, v * 2.4);
       const ring = (v * .12 + 2.4 * N.fbm(x * .0035, v * .02, 3)) % 1, late = smooth(0, .05, ring) * (1 - smooth(.1, .2, ring));
-      const wth = clamp(.3 + .55 * (N.fbm(x * .004, y * .03 + 9, 3) - .35));
+      const wth = weather * clamp(.3 + .55 * (N.fbm(x * .004, y * .03 + 9, 3) - .35));
       let k = (.8 + .34 * streak) * (1 - .26 * late) * (.95 + .1 * fine), hh = .7 * streak + .35 * late + .2 * fine;
       for (const ch of checks) {
         const t = (x - ch.x) / ch.len; if (t < 0 || t > 1) continue;

@@ -1,7 +1,7 @@
 /* Try it in your casita.
    Hang pieces at their true size on one of four generated rooms (sun-baked
-   adobe, a classic smooth wall with oak floor and white moulding, a brick loft,
-   a knotty-pine cabin) or on a photo of your own wall (read locally with
+   adobe, a classic smooth wall with white wainscot and oak floor, a brick loft,
+   a cedar cabin with a flagstone floor; shoe moulding in every room) or on a photo of your own wall (read locally with
    FileReader; never uploaded). Each piece's size comes from data.js and can't
    be changed here. Drag to move, arrow keys to nudge, Delete to take down.
    “Save picture” renders a PNG. */
@@ -27,14 +27,36 @@ const Viz = (() => {
   const loadImg = (key, src) => S.img[key] || (S.img[key] = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; }));
   const rnd = Plaster.rng(77);
   // tile canvases, 120px to the foot like Plaster.saltillo, laid in perspective by floorPattern()
-  function slateTiles() {
-    const c = document.createElement('canvas'); c.width = 960; c.height = 480; const g = c.getContext('2d'), r = Plaster.rng(12);
-    g.fillStyle = '#8D8A84'; g.fillRect(0, 0, 960, 480);
-    const tones = ['#5D6367', '#6A6E6F', '#535A5F', '#72706A', '#616A6A', '#585D5C'];
-    for (let y = 0; y < 480; y += 120) for (let x = 0; x < 960; x += 120) {
-      g.fillStyle = tones[Math.floor(r() * tones.length)]; g.fillRect(x + 3, y + 3, 114, 114);
-      for (let k = 0; k < 7; k++) { g.strokeStyle = `rgba(${r() < .5 ? '255,255,255' : '0,0,0'},${(.05 + r() * .08).toFixed(2)})`; g.lineWidth = 1 + r() * 3; g.beginPath(); const yy = y + 8 + r() * 104; g.moveTo(x + 4, yy); g.bezierCurveTo(x + 40, yy + (r() - .5) * 20, x + 80, yy + (r() - .5) * 20, x + 116, yy + (r() - .5) * 14); g.stroke(); }
+  function flagstone() {
+    // irregular flagstone, about 1 1/2 ft stones, in sandy grout. The stones are
+    // cells around jittered points on a grid that wraps, so the tile repeats seamlessly.
+    const Wd = 960, Ht = 480, cell = 170, nx = Math.round(Wd / cell), ny = Math.round(Ht / cell), cw = Wd / nx, ch = Ht / ny;
+    const r = Plaster.rng(31), pts = [], tones = [[196, 160, 118], [184, 136, 98], [168, 148, 126], [204, 174, 136], [158, 118, 90], [176, 156, 132], [190, 146, 104]];
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) pts.push({ x: (i + .15 + r() * .7) * cw, y: (j + .15 + r() * .7) * ch, t: tones[Math.floor(r() * tones.length)], k: .9 + r() * .18 });
+    const c = document.createElement('canvas'); c.width = Wd; c.height = Ht;
+    const g = c.getContext('2d'), im = g.createImageData(Wd, Ht), d = im.data;
+    const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    for (let y = 0; y < Ht; y++) for (let x = 0; x < Wd; x++) {
+      // nearest and second-nearest stone centre, on the wrapped grid; a wobble keeps the edges from being ruler-straight
+      const wx = x + Math.sin(y * .045 + x * .012) * 5, wy = y + Math.cos(x * .04 - y * .015) * 5;
+      let d1 = 1e9, d2 = 1e9, best = null;
+      const ci = Math.floor(wx / cw), cj = Math.floor(wy / ch);
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const ii = ((ci + di) % nx + nx) % nx, jj = ((cj + dj) % ny + ny) % ny, q = pts[jj * nx + ii];
+        const qx = q.x + (ci + di - ii) * cw, qy = q.y + (cj + dj - jj) * ch;
+        const dd = Math.hypot(wx - qx, wy - qy);
+        if (dd < d1) { d2 = d1; d1 = dd; best = q; } else if (dd < d2) d2 = dd;
+      }
+      const edge = (d2 - d1) / 2, i = (y * Wd + x) * 4;
+      const grit = hash(x, y) * .16 - .08;
+      if (edge < 4.5) { const v = 150 + grit * 120; d[i] = v; d[i + 1] = v * .93; d[i + 2] = v * .8; }
+      else {
+        const bevel = Math.min(1, (edge - 4.5) / 9), n = .86 + .14 * bevel + grit + .06 * Math.sin(x * .02 + best.x) * Math.cos(y * .025 + best.y);
+        for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, best.t[k] * best.k * n);
+      }
+      d[i + 3] = 255;
     }
+    g.putImageData(im, 0, 0);
     return c.toDataURL();
   }
   async function oakPlanks() {
@@ -71,27 +93,50 @@ const Viz = (() => {
       }
     }
   }
-  async function pine(g, W, fy, p) {
-    // knotty pine boards, 5 1/2 in, laid horizontally
-    const grains = await Promise.all([4, 9, 21].map((sd, i) => loadImg('pine' + i, Plaster.woodGrain(600, 60, sd, [206, 160, 104]))));
+  async function cedar(g, W, fy, p) {
+    // clear cedar boards, 5 1/2 in, laid horizontally: warm, few knots, each board its own shade
+    const tones = [[196, 112, 72], [206, 132, 84], [176, 98, 64], [214, 146, 98], [188, 120, 80]];
+    const grains = await Promise.all(tones.map((t, i) => loadImg('cedar' + i, Plaster.woodGrain(600, 60, 30 + i * 7, t, { knots: false, checks: false, weather: 0 }))));
     const bh = 5.5 * p, r = Plaster.rng(3);
     for (let y = fy - bh, row = 0; y > -bh; y -= bh, row++) {
       let x = -r() * W * .5;
-      while (x < W) { const L = (60 + r() * 50) * p; g.drawImage(grains[(row + (x > 0 ? 1 : 0)) % 3], 0, 0, 600, 60, x, y, L, bh); g.fillStyle = 'rgba(70,36,14,.5)'; g.fillRect(x + L - 1, y, 1.5, bh); x += L; }
-      g.fillStyle = 'rgba(60,30,10,.55)'; g.fillRect(0, y, W, 1.5); g.fillStyle = 'rgba(255,235,200,.18)'; g.fillRect(0, y + 1.5, W, 1);
+      while (x < W) {
+        const L = (70 + r() * 60) * p;
+        g.drawImage(grains[Math.floor(r() * grains.length)], r() * 100, 0, 500, 60, x, y, L, bh);
+        g.fillStyle = 'rgba(70,30,12,.45)'; g.fillRect(x + L - 1, y, 1.2, bh); x += L;
+      }
+      // the V-groove between boards: a shadowed upper lip, a lit lower one
+      g.fillStyle = 'rgba(60,24,8,.5)'; g.fillRect(0, y, W, 1.6); g.fillStyle = 'rgba(255,225,190,.22)'; g.fillRect(0, y + 1.6, W, 1);
     }
+    g.fillStyle = 'rgba(255,170,110,.06)'; g.fillRect(0, 0, W, fy);   // cedar's glow
   }
   function moulding(g, W, fy, p) {
-    // a 7 in baseboard with a bead along its top, and a chair rail at 34 in
-    const bb = 7 * p, cr = fy - 34 * p;
+    // white wainscot below a chair rail at 34 in, framed in panels, on a 7 in baseboard with a bead along its top
+    const bb = 7 * p, cr = fy - 34 * p, top = cr + 1.6 * p;
+    g.fillStyle = '#FBFAF6'; g.fillRect(0, top, W, fy - top);
+    const panelW = 24 * p, rail = 3 * p, py0 = top + rail, py1 = fy - bb - rail;
+    for (let x = rail; x < W; x += panelW + rail) {
+      const pw = Math.min(panelW, W - x - rail); if (pw < 4 * p) break;
+      g.fillStyle = 'rgba(80,60,40,.07)'; g.fillRect(x, py0, pw, py1 - py0);                 // the panel sits back a little
+      g.fillStyle = 'rgba(80,60,40,.16)'; g.fillRect(x, py0, pw, 1.5); g.fillRect(x, py0, 1.5, py1 - py0);   // shadow inside the top and left edge
+      g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(x, py1 - 1.5, pw, 1.5); g.fillRect(x + pw - 1.5, py0, 1.5, py1 - py0);
+    }
     g.fillStyle = '#F7F4EE'; g.fillRect(0, fy - bb, W, bb);
     const bg = g.createLinearGradient(0, fy - bb, 0, fy); bg.addColorStop(0, 'rgba(0,0,0,.08)'); bg.addColorStop(.12, 'rgba(255,255,255,.6)'); bg.addColorStop(.2, 'rgba(0,0,0,.1)'); bg.addColorStop(.28, 'rgba(255,255,255,0)'); bg.addColorStop(1, 'rgba(0,0,0,.06)');
     g.fillStyle = bg; g.fillRect(0, fy - bb, W, bb);
-    g.fillStyle = 'rgba(60,40,20,.22)'; g.fillRect(0, fy - bb - 1.5, W, 1.5);
+    g.fillStyle = 'rgba(60,40,20,.18)'; g.fillRect(0, fy - bb - 1.5, W, 1.5);
     g.fillStyle = '#F8F5EF'; g.fillRect(0, cr - 1.6 * p, W, 3.2 * p);
     const cg = g.createLinearGradient(0, cr - 1.6 * p, 0, cr + 1.6 * p); cg.addColorStop(0, 'rgba(255,255,255,.7)'); cg.addColorStop(.5, 'rgba(0,0,0,.06)'); cg.addColorStop(.62, 'rgba(255,255,255,.5)'); cg.addColorStop(1, 'rgba(0,0,0,.14)');
     g.fillStyle = cg; g.fillRect(0, cr - 1.6 * p, W, 3.2 * p);
-    g.fillStyle = 'rgba(60,40,20,.18)'; g.fillRect(0, cr + 1.6 * p, W, 2);
+    g.fillStyle = 'rgba(60,40,20,.2)'; g.fillRect(0, cr + 1.6 * p, W, 2);
+  }
+  function shoe(g, W, fy, p, color) {
+    // shoe moulding: a 3/4 in quarter-round where the wall meets the floor, lit from above
+    const h = Math.max(3, .75 * p), y = fy - h;
+    g.fillStyle = 'rgba(30,14,4,.35)'; g.fillRect(0, fy, W, Math.max(2, h * .45));   // its shadow on the floor
+    g.fillStyle = color; g.fillRect(0, y, W, h);
+    const sg = g.createLinearGradient(0, y, 0, fy); sg.addColorStop(0, 'rgba(255,255,255,.55)'); sg.addColorStop(.35, 'rgba(255,255,255,.12)'); sg.addColorStop(1, 'rgba(0,0,0,.28)');
+    g.fillStyle = sg; g.fillRect(0, y, W, h);
   }
   async function floorPattern(g, W, H, fy, src) {
     const img = await loadImg(src.slice(0, 40) + src.length, src);
@@ -111,28 +156,33 @@ const Viz = (() => {
     if (room === 'adobe' || room === 'classic') {
       const opts = room === 'adobe'
         ? { base: '#E4C7A3', light: L, seed: 21, relief: 2, coarse: .01, straw: 420, pebbles: 120, size: 900 }
-        : { base: '#ECE7DE', light: L, seed: 5, relief: .35, coarse: .004, fine: .05, mottle: .04, straw: 0, pebbles: 0, size: 900 };
+        : { base: '#E8E1D5', light: L, seed: 5, relief: .35, coarse: .004, fine: .05, mottle: .04, straw: 0, pebbles: 0, size: 900 };
       const img = await loadImg(`${room}-${S.light}`, await Plaster.tile(`viz-${room}-${S.light}`, opts));
       const tw = 900 * (p / 6); // plaster grain scaled to the wall
       for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(img, x, y, tw, tw);
     } else if (room === 'loft') bricks(g, W, fy, p);
-    else await pine(g, W, fy, p);
+    else await cedar(g, W, fy, p);
     // soft light falloff across the wall
     const lg = g.createLinearGradient(0, 0, W, 0);
     lg.addColorStop(0, S.light === 'dusk' ? 'rgba(60,30,20,.12)' : 'rgba(255,245,225,.12)'); lg.addColorStop(1, S.light === 'dusk' ? 'rgba(255,170,110,.12)' : 'rgba(60,30,15,.08)');
     g.fillStyle = lg; g.fillRect(0, 0, W, fy);
     const vg = g.createLinearGradient(0, 0, 0, fy); vg.addColorStop(0, 'rgba(60,30,15,.12)'); vg.addColorStop(.3, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(60,30,15,.14)');
     g.fillStyle = vg; g.fillRect(0, 0, W, fy);
-    if (room === 'classic') moulding(g, W, fy, p);
+    if (room === 'classic') {
+      // drawn over the wall's shading so the wainscot stays white; at Cocktail hour it takes the lamplight
+      moulding(g, W, fy, p);
+      if (S.light === 'dusk') { g.fillStyle = 'rgba(255,170,110,.1)'; g.fillRect(0, fy - 36 * p, W, 36 * p); }
+    }
     // the floor
     if (room === 'adobe') await floorPattern(g, W, H, fy, Plaster.saltillo(960, 480, 12));
     else if (room === 'classic') await floorPattern(g, W, H, fy, S.oak || (S.oak = await oakPlanks()));
     else if (room === 'loft') concrete(g, W, H, fy);
-    else await floorPattern(g, W, H, fy, S.slate || (S.slate = slateTiles()));
+    else await floorPattern(g, W, H, fy, S.stone || (S.stone = flagstone()));
     const fg = g.createLinearGradient(0, fy, 0, H); fg.addColorStop(0, 'rgba(30,12,4,.5)'); fg.addColorStop(.25, 'rgba(30,12,4,.1)'); fg.addColorStop(1, 'rgba(255,220,180,.08)');
     g.fillStyle = fg; g.fillRect(0, fy, W, H - fy);
     // where the wall meets the floor
     g.fillStyle = 'rgba(40,18,6,.35)'; g.fillRect(0, fy - 2, W, 3);
+    shoe(g, W, fy, p, { adobe: '#7A5638', classic: '#F7F4EE', loft: '#3A3532', cabin: '#9C5B3A' }[room]);
     S.wallImg = canvas;
   }
 

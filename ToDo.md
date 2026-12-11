@@ -189,6 +189,38 @@ The gallery is the `#flat-file` section in `index.html`. Its cards are built in 
   - Add the status to each card's accessible name, for example "By Morning There Will Be Stories, 2026, sold. Open details".
   - The work panel shows the same dot or tag. Inquire stays available for sold works too, so people can ask about similar pieces.
 
+## 10. Round two: buttons, About, casita rooms, truck wall
+
+- [x] Remove the "Walk through the house" button from the hero.
+- [x] Under "Interesting Work for Interesting Walls", replace "Inquire" with "Explore", linking to Shop the Gallery.
+- [x] Sold paintings: remove the "Buy now" button from the work's pop-up details.
+- [x] Try it in your casita, Cabin: make the wood warmer and less knotty, like handsome cedar, with an irregular stone floor.
+- [x] Try it in your casita: shoe moulding in every room.
+- [x] Try it in your casita: the wall below the chair rail is white.
+- [x] About: use the artist-supplied text (below) word for word.
+- [x] About: use the artist-supplied photo as the portrait in the window.
+- [x] Ristras: the top still isn't right. Look at real references and redo it.
+- [x] Truck wall: set the luminarias low enough that the truck doesn't look like it's driving on top of them.
+- [x] Let the bandit cat pop up more often.
+- [x] Find and cut out the bunnies from the paintings, add them to About, and animate them doing a little battle dance together.
+
+About text:
+
+> **Old Soul, New Tricks**
+> *Fine artist working primarily in fiber and acrylic*
+>
+> Connyre is a firm believer that intellectual curiosity and admiration for the tough work of living are made stronger by humor.
+>
+> Her work draws on a childhood in New Mexico and her family's Wyoming roots. The American west has gifted her an independent spirit and a "can-do" attitude, both of which find expression in her playful and irreverent approach to visual storytelling.
+>
+> Working in bold color, graphic forms, and unexpected subject matter, she makes a home in the nostalgic and the absurd.
+>
+> Connyre Studio is built on the belief that delight is no small thing—that a little levity can be just as meaningful as the things that move us deeply—and may be exactly what we need to brave the world with a grin.
+>
+> She hopes you take your joy very, very seriously.
+>
+> [Explore Work]
+
 ---
 
 ## Verification (do this before calling it done)

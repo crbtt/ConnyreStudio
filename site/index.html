@@ -61,7 +61,6 @@
     </div>
 
     <div class="ground" data-ground="hero" style="top:820px">
-      <a href="#long-room" class="btn-red">Walk through the house ↓</a>
       <button class="btn-text" data-wake="snake">Wake the snake</button>
     </div>
     <div class="farolitos path" data-farolitos="hero-ground"></div>
@@ -119,7 +118,7 @@
   <div class="copy truck-copy" style="--x:740;--y:220;--w:600">
     <h2 id="truck-title">Interesting Work for Interesting Walls</h2>
     <div class="truck-actions">
-      <a href="#" class="btn-red" data-inquire="r6c5">Inquire →</a>
+      <a href="#shop" class="btn-red">Explore →</a>
       <button class="btn-red" data-visualize="r6c5">See it on your wall →</button>
       <button class="btn-text" data-wake="truck">Take the truck</button>
     </div>
@@ -170,9 +169,9 @@
         <legend class="mono">Room</legend>
         <div class="seg" id="viz-wall-pick">
           <button data-room="adobe" aria-pressed="true" title="Adobe plaster and saltillo tile">Sun-baked</button>
-          <button data-room="classic" aria-pressed="false" title="Smooth light wall, oak floor, white moulding">Classic</button>
+          <button data-room="classic" aria-pressed="false" title="Smooth light wall, white wainscot, oak floor">Classic</button>
           <button data-room="loft" aria-pressed="false" title="Exposed brick and polished concrete">Loft</button>
-          <button data-room="cabin" aria-pressed="false" title="Knotty pine boards and slate tile">Cabin</button>
+          <button data-room="cabin" aria-pressed="false" title="Cedar boards and flagstone">Cabin</button>
         </div>
         <label class="file-btn"><input type="file" accept="image/*" id="viz-file">Use a photo of my wall</label>
         <label class="row" id="viz-width-row" hidden>Wall width in photo <input type="number" id="viz-width" min="2" max="40" step="0.5" value="10"> ft</label>
@@ -203,12 +202,22 @@
 </section>
 
 <!-- ============ ABOUT ============ -->
-<section id="about" class="about">
-  <div class="portrait-window"><div class="pw-inner"><span class="mono">Portrait in the window</span></div></div>
+<section id="about" class="about" aria-labelledby="about-title">
+  <div class="portrait-window"><div class="pw-inner"><img src="art/connyre-portrait.jpg" width="784" height="1000" loading="lazy" alt="Connyre smiling by a window, with autumn trees and low sun behind her"></div></div>
   <div class="about-copy">
+    <div class="about-head">
+      <h2 id="about-title">Old Soul, New Tricks</h2>
+      <p class="about-sub">Fine artist working primarily in fiber and acrylic</p>
+    </div>
+    <p>Connyre is a firm believer that intellectual curiosity and admiration for the tough work of living are made stronger by humor.</p>
+    <p>Her work draws on a childhood in New Mexico and her family’s Wyoming roots. The American west has gifted her an independent spirit and a “can-do” attitude, both of which find expression in her playful and irreverent approach to visual storytelling.</p>
+    <p>Working in bold color, graphic forms, and unexpected subject matter, she makes a home in the nostalgic and the absurd.</p>
+    <p>Connyre Studio is built on the belief that delight is no small thing—that a little levity can be just as meaningful as the things that move us deeply—and may be exactly what we need to brave the world with a grin.</p>
     <p class="quote">She hopes you take your joy very, very seriously.</p>
-    <p>Connyre is a firm believer that intellectual curiosity and admiration for the tough work of living are made stronger by humor. Her work draws on a childhood in New Mexico and her family’s Wyoming roots.</p>
-    <span class="mono">PS: It’s pronounced like “Connor”</span>
+    <div class="about-foot">
+      <div class="hares" aria-hidden="true"></div>
+      <a href="#shop" class="btn-red">Explore Work →</a>
+    </div>
   </div>
 </section>
 </main>
@@ -246,6 +255,7 @@
 <script src="js/longroom.js"></script>
 <script src="js/creatures.js"></script>
 <script src="js/cat.js"></script>
+<script src="js/hares.js"></script>
 <script src="js/visualize.js"></script>
 <script src="js/site.js"></script>
 </body>
