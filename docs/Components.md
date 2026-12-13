@@ -1,3 +1,5 @@
+> **Replaced.** The R5 build in `site/` has replaced this Round 4 draft; `site/README.md` is the current reference.
+
 # Components — DRAFT
 
 Reference implementations live in the Round 4 design files (`R4a`, `R4b`, `R4i`, `R4j`). The names below are proposals.

@@ -1,3 +1,5 @@
+> **Replaced.** The R5 build in `site/` has replaced this Round 4 draft; `site/README.md` is the current reference.
+
 # Open questions — DRAFT
 
 1. **Typeface**: Petrona + Commissioner (4j) or Bodoni Moda (4a)? Decide after the Round 5 synthesis build.

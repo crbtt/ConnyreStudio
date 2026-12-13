@@ -1,3 +1,5 @@
+> **Replaced.** The R5 build in `site/` has replaced this Round 4 draft; `site/README.md` is the current reference.
+
 # Scrollers for the artwork — DRAFT NOTES
 
 The goal is to show many loud, square-ish paintings **whole and uncropped** without the site feeling like a carousel store. Pick a pattern per job, not one everywhere.

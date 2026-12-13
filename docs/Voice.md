@@ -1,3 +1,5 @@
+> **Replaced.** The R5 build in `site/` has replaced this Round 4 draft; `site/README.md` is the current reference.
+
 # Voice & Copy — DRAFT
 
 Connyre's humor is dry and affectionate, rooted in a New Mexico childhood and Wyoming family. The site speaks like a friend hosting you on the porch, not like a gallery or a store.

@@ -1,3 +1,5 @@
+> **Replaced.** The R5 build in `site/` has replaced this Round 4 draft; `site/README.md` is the current reference.
+
 # Connyre Studio — Style Guide
 
 > **Status: DRAFT 0.1 (Dec 2026).** Synthesized from design Rounds 1–4. Not final. Fonts, palette and components are proposed, pending a Round 5 build of the synthesis.
