@@ -1,0 +1,13 @@
+{
+  "name": "connyre-studio-tests",
+  "private": true,
+  "description": "Screenshot baseline, Shopify wiring and accessibility checks for site/. Never served.",
+  "scripts": {
+    "test": "playwright test",
+    "a11y": "playwright test a11y.spec.js"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "1.63.0"
+  }
+}
