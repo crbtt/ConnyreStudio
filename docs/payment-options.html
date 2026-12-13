@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment options compared</title>
+<meta name="claude:search" content="A ranked decision chart of five ways to take payments on a small static art-shop website: Shopify Buy Button, Shopify headless, Shopify Basic, Stripe Payment Links and Stripe Checkout with a function, with others left off and why. Sliders for price and sales redraw a bar chart of monthly fees; a table compares cart, one-of-a-kind stock, tax, shipping and code to own, with a section on North Carolina sales tax. Warm adobe colours, clay-red accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a decision sheet for the studio, newspaper-graphics calm
+   IDEA a gallery price card / flat-file label: options as labelled drawers, criteria as rows
+   PICTURE live bar chart of what each option costs a month at your price and volume
+   COLOUR paper ground, adobe ink, Mischief clay red for the pick, Taos teal as support
+   TYPE Archivo condensed-wide for titles, Archivo for text
+   LAYOUT title + verdict across the top; chart with controls beside it; table; how-to; checklist */
+:root{color-scheme:light dark;--bg:light-dark(#F8F4EC,#1C1511);--ink:light-dark(#2E1F17,#F4E7D4);--soft:light-dark(#6B5646,#C9B49B);--clay:light-dark(#A9472D,#E0775A);--taos:light-dark(#2F6E70,#6FB9BB);--sand:light-dark(#E6D1B4,#3A2C22);--line:light-dark(#D9C6AB,#4A392D);--panel:light-dark(#FFFDF8,#251C16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sand)}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-stretch:88%;font-weight:800;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15;letter-spacing:-.01em;font-stretch:92%;font-weight:750;margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:17px}
+.verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:22px}
+.v{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.v b{display:block;font-size:17px}
+.v span{color:var(--soft);font-size:15px}
+.v.pick{border:2px solid var(--clay)}
+.v.pick b{color:var(--clay)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,3vw,40px);align-items:start}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;margin-top:14px}
+.ctl label:first-child{margin-top:0}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--clay);font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--clay);margin:0}
+.chk{display:flex!important;justify-content:flex-start!important;align-items:center;gap:10px;font-weight:500!important;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--clay)}
+.sum{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+.sum b{color:var(--ink)}
+.bars{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) max-content;gap:12px;align-items:center}
+.row .nm{font-weight:600;line-height:1.2}
+.row .nm small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.track{height:28px;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--taos);border-radius:4px;transition:width .35s ease}
+.row.pick .fill{background:var(--clay)}
+.val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.val small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:15px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{font-size:15px;line-height:1.2;background:var(--panel);position:sticky;top:0}
+thead th.pick{color:var(--clay)}
+tbody th{font-weight:600;width:12em;position:sticky;left:0;background:var(--panel);z-index:1}
+thead th:first-child{left:0;z-index:2}
+tbody tr:last-child>*{border-bottom:0}
+td.pick{background:color-mix(in srgb,var(--clay) 7%,transparent)}
+.y,.n,.p{display:inline-block;font-weight:700;margin-right:4px;white-space:nowrap}
+.y{color:var(--taos)}.n{color:var(--clay)}.p{color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:18px;line-height:1.2}
+.card ul,.list{margin:0;padding-left:1.1em}
+.card li,.list li{margin-bottom:6px}
+.alt{background:var(--sand)}
+.foot{font-size:14px;color:var(--soft)}
+a{color:var(--clay)}
+.tagm{display:inline-block;font-size:13px;font-weight:700;line-height:1.3;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--taos) 16%,transparent);color:var(--taos);white-space:nowrap;vertical-align:1px}
+thead .tagm{margin-top:6px}
+.card.more .tagm{margin-bottom:8px}
+.card.pickc{border:2px solid var(--clay)}
+h2.sub{margin-top:36px}
+th.more,td.more{background:color-mix(in srgb,var(--taos) 5%,transparent)}
+.row .tagm{margin-top:3px}
+.ncfig{margin-top:16px;background:var(--sand);border-radius:10px;padding:16px 18px}
+.ncfig b{display:block;font-size:clamp(40px,6vw,56px);line-height:1;letter-spacing:-.02em;color:var(--clay);font-stretch:88%}
+.ncfig span{display:block;margin-top:6px;font-size:15px}
+:focus-visible{outline:3px solid var(--taos);outline-offset:2px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) max-content}.row .track{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <h1>Start with Shopify's Buy Button: a cart that never sells one painting twice, with no money code for us to secure</h1>
+    <p class="lede">These five options are the ones that fit us, best first. Every one keeps card numbers off our site, because the buyer pays on the provider's own checkout page, so we stay at the lightest card-security level (PCI SAQ A). They're ranked by how little security-critical code we'd own, then by cart, one-of-a-kind stock and cost. We sell from Charlotte, NC. The two marked <span class="tagm">More code from us</span> mean extra building and upkeep.</p>
+    <div class="verdicts">
+      <div class="v pick"><b>1. Shopify Buy Button (Starter)</b><span>Cart, stock of 1 per piece, NC tax and shipping labels handled. We paste a widget; Shopify owns the money side.</span></div>
+      <div class="v"><b>2. Shopify headless</b><span>Same Shopify back end with the cart built in our own design. <span class="tagm">More code from us</span>, but only interface code, no secrets.</span></div>
+      <div class="v"><b>3. Shopify Basic</b><span>Same setup as 1 on a bigger plan. Switch once sales pass about $1,600 a month.</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap grid">
+    <div>
+      <h2>What we'd pay each month</h2>
+      <p>Move the sliders to our real prices and sales. The chart redraws.</p>
+      <div class="ctl">
+        <label for="price">Average sale <output id="priceOut"></output></label>
+        <input type="range" id="price" min="50" max="2000" step="25" value="150">
+        <label for="qty">Pieces sold a month <output id="qtyOut"></output></label>
+        <input type="range" id="qty" min="1" max="60" step="1" value="8">
+        <label class="chk" for="tax"><input type="checkbox" id="tax"> Have sales tax worked out automatically</label>
+        <label class="chk" for="annual"><input type="checkbox" id="annual"> Shopify billed yearly</label>
+        <div class="sum" id="sum"></div>
+      </div>
+    </div>
+    <div>
+      <div class="bars" id="bars" aria-live="polite"></div>
+      <p class="note">$150 and 8 pieces are only starting examples; prices aren't set yet. Fees are US list rates as we know them (Dec 2026), the same for a Charlotte seller as anywhere in the US. They change, so check each provider's pricing page before deciding. Card fees assume US cards; international cards cost a little more everywhere. Card fees are charged on the whole payment, including sales tax and shipping, so an NC order costs a few cents more than shown. Bars are in ranked order, not cost order.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Side by side</h2>
+    <p>Best fit on the left. On a narrow screen, scroll sideways for all five.</p>
+    <div class="scroll"><table id="tbl"></table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>How each would plug into the site</h2>
+    <p>Today "Buy now" opens a prefilled email (<code>BUY</code> in <code>site/js/data.js</code>) and Sold tags come from the hand-kept <code>SOLD</code> list.</p>
+    <div class="cards">
+      <div class="card pickc"><h3>1. Shopify Buy Button (Starter)</h3><ul><li>Add each piece as a product with stock 1.</li><li>Paste the Buy Button cart widget into our cards and panel.</li><li>Sold/Available tags read live stock, so <code>SOLD</code> goes away.</li><li>A day or two, mostly entering products.</li></ul></div>
+      <div class="card more"><span class="tagm">More code from us</span><h3>2. Shopify headless (Storefront API)</h3><ul><li>Shopify keeps products, stock, tax and checkout; we build the cart in our own design with their API.</li><li>Only a public storefront token in the browser, which is meant to be public.</li><li>The extra code is cart interface, the kind this site already has.</li><li>Several days.</li></ul></div>
+      <div class="card"><h3>3. Shopify Basic</h3><ul><li>Same products and code as 1 or 2; only the plan changes.</li><li>Lower card rate (2.9% vs about 5%) for a higher monthly fee.</li><li>Adds discounted shipping labels.</li><li>A few minutes to switch plans.</li></ul></div>
+      <div class="card"><h3>4. Stripe Payment Links</h3><ul><li>Make a link per piece in the Stripe dashboard, limited to 1 payment.</li><li>Store each link in <code>data.js</code>; <code>BUY(w)</code> returns it.</li><li>No cart: one piece per checkout. Update <code>SOLD</code> by hand.</li><li>About an afternoon.</li></ul></div>
+      <div class="card more"><span class="tagm">More code from us</span><h3>5. Stripe Checkout + function</h3><ul><li>Our own cart in JS; a Cloudflare Worker or Netlify function creates the checkout session.</li><li>We'd own the secret key, webhook checks and the hold that stops double-selling.</li><li>Only with a security review before launch.</li><li>Several days, plus testing and upkeep.</li></ul></div>
+    </div>
+    <h2 class="sub">Left off, and why</h2>
+    <ul class="list">
+      <li><b>Snipcart:</b> a cart like Shopify's, but with two sets of fees and fewer extras.</li>
+      <li><b>PayPal and Venmo buttons:</b> higher fees and no stock tracking. If buyers ask for them, Shopify can add PayPal to its checkout with no code.</li>
+      <li><b>Stripe Elements and Square Web Payments SDK:</b> the card form sits on our page, which brings ongoing script-security rules (PCI DSS 4.0).</li>
+      <li><b>Medusa (self-hosted):</b> we'd run and patch our own shop server and database.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap grid">
+    <div>
+      <h2>Security, whichever we pick</h2>
+      <p>Most of the risk is in our keys and accounts, not the checkout itself.</p>
+    </div>
+    <ul class="list">
+      <li>Only publishable keys go in browser JS. Secret keys live in the host's environment variables, as restricted keys with only the permissions they need.</li>
+      <li>Decide a piece is sold from the provider's signed webhook or stock count, never from the buyer reaching our thank-you page.</li>
+      <li>Check the signature on every webhook before trusting it.</li>
+      <li>Turn on two-factor sign-in for the Stripe or Shopify account and anyone else with access.</li>
+      <li>Keep fraud screening on (Stripe Radar or Shopify's built-in checks).</li>
+      <li>With either <span class="tagm">More code from us</span> option: build in the provider's test mode, keep dependencies updated, never log customer details, and run Claude Code's <code>/security-review</code> before going live.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="nc">
+  <div class="wrap grid">
+    <div>
+      <h2>Selling from Charlotte, NC</h2>
+      <p>Being in Charlotte changes the tax, not the card fees: providers charge the same US rates in every state.</p>
+      <div class="ncfig"><b>7.25%</b><span>sales tax on a sale to a buyer in Mecklenburg County: 4.75% state, 2% county, 0.5% transit</span></div>
+    </div>
+    <ul class="list">
+      <li>Original art is taxable in NC. Before the first sale we need an NC sales and use tax registration from the NC Department of Revenue (free, online).</li>
+      <li>Tax goes by where the piece is delivered. Buyers elsewhere in NC pay their own county's rate, roughly 6.75% to 7.5%, so automatic tax calculation (Stripe Tax or Shopify Tax) saves looking up rates.</li>
+      <li>NC also taxes shipping and delivery charges on taxable goods, so tax applies to the shipping line too.</li>
+      <li>Pieces handed over in person in Charlotte (a studio pickup, a show) pay the Mecklenburg rate.</li>
+      <li>Sales to other states: we don't collect their tax until our sales into a state pass its threshold, usually $100,000 a year. Most small studios never reach one.</li>
+      <li>Tax we collect isn't income: it's passed to NCDOR, usually monthly or quarterly. Card fees still apply to it.</li>
+      <li>This is general information; check our setup with an NC accountant.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>To decide together</h2>
+    <ol class="list">
+      <li>Do buyers need a cart (several 6″ studies in one order), or is one piece per checkout fine to start?</li>
+      <li>Roughly what prices and how many sales a month do we expect in the first year? Set the sliders above to those numbers.</li>
+      <li>Do we want shipping labels and tax handled for us, or are we happy doing those by hand?</li>
+      <li>How much backend code are we willing to own and keep secure? That decides whether any <span class="tagm">More code from us</span> option is on the table.</li>
+      <li>Do we also sell in person around Charlotte? If so, Shopify’s point-of-sale app keeps one stock list for both.</li>
+    </ol>
+    <p class="foot">Starting with Payment Links and moving to Shopify later is cheap: we would only swap what <code>BUY(w)</code> returns and import the products.</p>
+  </div>
+</section>
+
+<script>
+{
+const OPTS=[
+  {id:'starter',nm:'1. Shopify Buy Button',sub:'Starter plan',rate:.05,fix:.30,mo:5,moY:5,tax:0,pick:true},
+  {id:'headless',nm:'2. Shopify headless',sub:'Storefront API, Basic plan',rate:.029,fix:.30,mo:39,moY:29,tax:0,more:true},
+  {id:'basic',nm:'3. Shopify Basic',sub:'Buy Button on a bigger plan',rate:.029,fix:.30,mo:39,moY:29,tax:0},
+  {id:'links',nm:'4. Stripe Payment Links',sub:'no cart',rate:.029,fix:.30,mo:0,tax:.005},
+  {id:'checkout',nm:'5. Stripe Checkout + function',sub:'our own cart',rate:.029,fix:.30,mo:0,tax:.005,more:true}
+];
+const Y='<span class="y">Yes</span>',N='<span class="n">No</span>',P='<span class="p">Partly</span>';
+const ROWS=[
+  ['Why it ranks here',['Cart and stock handled, no money code','Our own cart design, still no secrets','Cheaper than 1 once sales grow','Fastest start, but no cart','Most control, but we own risky code']],
+  ['Security-critical code we own',['None','None (public token only)','None','None','Secret key, webhook checks, stock holds']],
+  ['Code from us',['Paste a widget','Cart UI on their API','Paste a widget','Paste links','Cart, function, webhook']],
+  ['Cart with several pieces',[Y,Y+'we build the look',Y,N+'one piece per checkout',Y+'we build it']],
+  ['Never sells a piece twice',[Y+'stock of 1',Y+'stock of 1',Y+'stock of 1',Y+'link stops after 1 payment',P+'we write the hold and release']],
+  ['Sold tags update on their own',[Y+'read live stock',Y+'read live stock',Y+'read live stock',N+'we update by hand',Y+'via our webhook']],
+  ['Shipping rates and labels',[P+'rates; check label support',Y+'discounted labels',Y+'discounted labels',P+'address and rates; labels by hand',P+'we add rates']],
+  ['NC sales tax worked out',['Shopify Tax','Shopify Tax','Shopify Tax','Stripe Tax, about +0.5%','Stripe Tax, about +0.5%']],
+  ['Card security level',['SAQ A','SAQ A','SAQ A','SAQ A','SAQ A']],
+  ['Setup effort',['A day or two','Several days','Minutes after 1','An afternoon','Several days, plus a review']],
+  ['Monthly fee',['About $5','About $39, or $29 yearly','About $39, or $29 yearly','$0','$0 (free hosting tier)']],
+  ['Per-sale fee',['About 5% + 30¢','2.9% + 30¢','2.9% + 30¢','2.9% + 30¢','2.9% + 30¢']],
+  ['Easy to move away from',[P+'products export',P+'products export',P+'products export',Y,Y]]
+];
+const $=id=>document.getElementById(id);
+const money=v=>'$'+(v<100?v.toFixed(2):Math.round(v).toLocaleString('en-US'));
+const TAG='<span class="tagm">More code from us</span>';
+const cls=o=>o.pick?'pick':o.more?'more':'';
+
+$('tbl').innerHTML='<thead><tr><th>What matters</th>'+OPTS.map(o=>`<th class="${cls(o)}">${o.nm}${o.more?'<br>'+TAG:''}</th>`).join('')+'</tr></thead><tbody>'+
+  ROWS.map(([k,c])=>'<tr><th scope="row">'+k+'</th>'+c.map((v,i)=>`<td class="${cls(OPTS[i])}">${v}</td>`).join('')+'</tr>').join('')+'</tbody>';
+
+const draw=()=>{
+  const p=+$('price').value,q=+$('qty').value,tax=$('tax').checked,yr=$('annual').checked;
+  const sales=p*q;
+  $('priceOut').textContent='$'+p.toLocaleString('en-US');
+  $('qtyOut').textContent=q+(q===1?' piece':' pieces');
+  const res=OPTS.map(o=>{
+    const mo=yr&&o.moY!=null?o.moY:o.mo;
+    return {...o,c:mo+q*(p*(o.rate+(tax?o.tax:0))+o.fix)};
+  });
+  const max=Math.max(...res.map(r=>r.c));
+  $('bars').innerHTML=res.map(r=>`<div class="row${r.pick?' pick':''}"><div class="nm">${r.nm}<small>${r.sub}</small>${r.more?TAG:''}</div><div class="track"><div class="fill" style="width:${(r.c/max*100).toFixed(1)}%"></div></div><div class="val">${money(r.c)}<small>${(r.c/sales*100).toFixed(1)}% of sales</small></div></div>`).join('');
+  const st=res.find(r=>r.id==='starter'),ba=res.find(r=>r.id==='basic');
+  const cheaper=st.c<=ba.c?'Starter':'Basic';
+  const cross=((yr?29:39)-5)/(.05-.029);
+  $('sum').innerHTML=`Sales of <b>${money(sales)}</b> a month. Of the two Shopify plans, <b>${cheaper}</b> is cheaper here; Basic wins above about <b>${money(cross)}</b> a month in sales. A Mecklenburg buyer also pays <b>7.25%</b> NC sales tax on top, which we pass to the state.`;
+};
+['price','qty','tax','annual'].forEach(id=>$(id).addEventListener('input',draw));
+draw();
+}
+</script>
+</body>
+</html>

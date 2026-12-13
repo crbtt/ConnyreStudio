@@ -9,7 +9,11 @@
 
 const Cat = (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // crop of r1c3.png (painting px) and a loose outline around his head, inside the crop
+  // The coordinates below are painting px of the old 552px r1c3 file. The scan
+  // (r1c3.jpg, 1000px) shows a little more canvas round the edge: FRAME is where
+  // that old 552px square sits in it, so the same numbers still find his head.
+  const FRAME = { x: 32.5, y: 20, s: 946.5 / 552 };
+  // crop of the painting and a loose outline around his head, inside the crop
   const CROP = { x: 95, y: 55, w: 330, h: 390 };
   const OUTLINE = [[110, 60], [410, 60], [405, 200], [388, 236], [372, 288], [366, 300], [356, 320], [350, 345], [342, 445], [168, 445], [155, 345], [140, 305], [136, 265], [106, 200]];
   // stage px the head moves through: hidden behind the wall, peeking, all the way up
@@ -21,7 +25,7 @@ const Cat = (() => {
     const { x, y, w, h } = CROP, g = canvas.getContext('2d', { willReadFrequently: true });
     canvas.width = w; canvas.height = h;
     g.beginPath(); OUTLINE.forEach(([px, py], i) => g[i ? 'lineTo' : 'moveTo'](px - x, py - y)); g.closePath(); g.clip();
-    g.drawImage(img, x, y, w, h, 0, 0, w, h);
+    g.drawImage(img, FRAME.x + x * FRAME.s, FRAME.y + y * FRAME.s, w * FRAME.s, h * FRAME.s, 0, 0, w, h);
     const im = g.getImageData(0, 0, w, h), d = im.data, gone = new Uint8Array(w * h), q = [];
     const pink = i => d[i] > 150 && d[i] - d[i + 1] > 50 && d[i] - d[i + 2] > 40;
     for (let p = 0; p < w * h; p++) if (d[p * 4 + 3] < 8) { gone[p] = 1; q.push(p); }
@@ -59,7 +63,7 @@ const Cat = (() => {
     const move = cat.querySelector('.cat-move'), face = cat.querySelector('.cat-face'), tongue = cat.querySelector('.cat-tongue'), paw = cat.querySelector('.cat-paw');
     const img = new Image();
     img.onload = () => cutHead(img, cat.querySelector('.cat-head'));
-    img.src = 'art/r1c3.png';
+    img.src = 'art/r1c3.jpg';
 
     if (reduce) { move.style.transform = `translateY(${PEEK}px)`; return; }
 

@@ -11,6 +11,10 @@ const Hares = (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const N = 549, CUT_H = 530;                       // painting size; nothing of theirs is below 530
   const GROUND = 440;                               // painting y where the earth starts
+  // All coordinates are painting px of the old 549px r2c2 file. The scan (r2c2.jpg,
+  // 1000px) shows a little more canvas round the edge; FRAME is where that old
+  // 549px square sits in it.
+  const FRAME = [21, 21, 942, 942];
   const RINGS = [[100, 278], [468, 318]];           // the cream target on each hare's haunch: keep it
   const POW = { x0: 245, x1: 345, y0: 55, y1: 192 };
   const FEET = { l: [200, 505], r: [378, 515] };    // what each hare pivots on
@@ -18,7 +22,7 @@ const Hares = (() => {
   function cut(img) {
     const c = document.createElement('canvas'); c.width = N; c.height = N;
     const g = c.getContext('2d', { willReadFrequently: true });
-    g.drawImage(img, 0, 0, N, N);
+    g.drawImage(img, ...FRAME, 0, 0, N, N);
     const src = g.getImageData(0, 0, N, N), d = src.data, keep = new Uint8Array(N * N);
     const ring = (x, y) => RINGS.some(([cx, cy]) => (x - cx) ** 2 + (y - cy) ** 2 < 26 * 26);
     for (let y = 0; y < CUT_H; y++) for (let x = 0; x < N; x++) {
@@ -85,7 +89,7 @@ const Hares = (() => {
       P.style.opacity = 0;
       animate(host, L, R, P, sl, sr);
     };
-    img.src = 'art/r2c2.png';
+    img.src = 'art/r2c2.jpg';
   }
 
   function animate(host, L, R, P, sl, sr) {

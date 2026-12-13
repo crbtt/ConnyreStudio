@@ -26,7 +26,6 @@
       <button role="radio" data-set-hour="noon">High Noon</button>
       <button role="radio" data-set-hour="dusk">Cocktail hour</button>
     </div>
-    <button class="sound" aria-pressed="false" title="Sound">Sound off</button>
   </div>
 </header>
 
@@ -81,7 +80,7 @@
     <div class="room-nichos">
       <!-- each nicho centres its painting and title as one block (css: .room-nichos) -->
       <div class="nicho arch" style="left:56px;top:236px;width:305px;height:384px"><button class="work-hit" data-work="r5c2" aria-label="Woman’s Two Best Friends, Plate 22. Open details"></button><div class="hang" style="width:220px"><img src="art/cut/plate22-empty.png" alt="Woman’s Two Best Friends, Plate 22" class="art"></div><div class="candle"><i></i></div></div>
-      <div class="nicho" style="left:397px;top:272px;width:305px;height:348px"><button class="work-hit" data-work="r6c4" aria-label="Count Stitches Twice &amp; Blessings Thrice, Plate 29. Open details"></button><div class="hang" style="width:220px"><img src="art/cut/stories-empty.png" alt="Count Stitches Twice &amp; Blessings Thrice, Plate 29" class="art"></div><div class="candle"><i></i></div></div>
+      <div class="nicho" style="left:397px;top:272px;width:305px;height:348px"><button class="work-hit" data-work="r6c4" aria-label="Count Stitches Twice &amp; Blessing Thrice, Plate 29. Open details"></button><div class="hang" style="width:220px"><img src="art/cut/stories-empty.png" alt="Count Stitches Twice &amp; Blessing Thrice, Plate 29" class="art"></div><div class="candle"><i></i></div></div>
       <div class="nicho" style="left:738px;top:272px;width:305px;height:348px"><button class="work-hit" data-work="r3c2" aria-label="Wanted for Stealing Hearts and Occasionally Livestock, Plate 12. Open details"></button><div class="hang" style="width:220px"><img src="art/cut/wanted-empty.png" alt="Wanted for Stealing Hearts and Occasionally Livestock, Plate 12" class="art"></div><div class="candle"><i></i></div></div>
       <div class="nicho arch" style="left:1079px;top:236px;width:305px;height:384px"><button class="work-hit" data-work="r3c4" aria-label="Dress for the Party You Want, Plate 14. Open details"></button><div class="hang" style="width:220px"><img src="art/cut/fox-empty.png" alt="Dress for the Party You Want, Plate 14" class="art"><div class="rig-host" id="fox-home" style="left:15.9%;top:12.27%;width:73.2%"></div></div><div class="candle"><i></i></div></div>
     </div>
@@ -232,8 +231,18 @@
       <p class="msg" role="status" aria-live="polite"></p>
     </form>
   </div>
-  <div class="foot mono"><a href="mailto:howdy@connyre.studio">howdy@connyre.studio</a><span>Take joy seriously.</span><span>© <span id="year">2026</span> Connyre</span></div>
+  <div class="foot mono"><a href="mailto:howdy@connyre.studio">howdy@connyre.studio</a><span class="joy"><img src="art/cut/boots.png" alt="" width="240" height="253" loading="lazy">Take joy seriously.</span><span>© <span id="year">2026</span> Connyre</span></div>
 </footer>
+
+<!-- Good Company welcome: opens once an email is signed up -->
+<dialog class="welcome" id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-sub">
+  <div class="welcome-card">
+    <span class="stamp" aria-hidden="true"><img src="art/r2c2.jpg" alt="" loading="lazy"></span>
+    <h2 id="welcome-title">You’re in good company!</h2>
+    <p id="welcome-sub">and might I say you have great taste. You’ll be first to know about print drops from Connyre.Studio. Be on the lookout for an email from Connyre with details on your incoming one-time edition postcard.</p>
+    <button class="btn-red" data-close autofocus>Close</button>
+  </div>
+</dialog>
 
 <!-- take-it-down panel -->
 <dialog class="panel" id="panel" aria-labelledby="panel-title">

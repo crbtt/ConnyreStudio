@@ -235,8 +235,11 @@ const Scene = (() => {
   function buildRistra(host) {
     const r = Plaster.rng(5), f = v => v.toFixed(1);
     let s = `<svg viewBox="-46 0 92 282" width="92" height="282" aria-hidden="true"><defs>
-      <radialGradient id="chile" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#D9765C"/><stop offset=".5" style="stop-color:var(--clay)"/><stop offset="1" stop-color="#5A1F12"/></radialGradient>
-      <radialGradient id="chile-dk" cx=".3" cy=".22" r=".95"><stop offset="0" stop-color="#97442F"/><stop offset=".5" stop-color="#6E2818"/><stop offset="1" stop-color="#34100A"/></radialGradient>
+      <!-- each pod is shaded as a cylinder lit from the upper left (across its width, in its own
+           frame), with shade where it tucks under the pods above and at its tip -->
+      <linearGradient id="chile" x1="0" x2="1"><stop offset="0" stop-color="#6E2414"/><stop offset=".14" stop-color="#B8472E"/><stop offset=".3" stop-color="#D8694C"/><stop offset=".42" stop-color="#C2492F"/><stop offset=".68" stop-color="#8E2C19"/><stop offset=".9" stop-color="#521709"/><stop offset="1" stop-color="#6A2213"/></linearGradient>
+      <linearGradient id="chile-dk" x1="0" x2="1"><stop offset="0" stop-color="#4A160B"/><stop offset=".25" stop-color="#7E2B19"/><stop offset=".45" stop-color="#6C2413"/><stop offset=".85" stop-color="#36100A"/><stop offset="1" stop-color="#42140B"/></linearGradient>
+      <linearGradient id="chile-len" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E0602" stop-opacity=".55"/><stop offset=".28" stop-color="#1E0602" stop-opacity="0"/><stop offset=".78" stop-color="#1E0602" stop-opacity="0"/><stop offset="1" stop-color="#1E0602" stop-opacity=".35"/></linearGradient>
       <linearGradient id="raffia" x1="0" x2="1"><stop offset="0" stop-color="#CDBF9E"/><stop offset=".45" stop-color="#F6EFDF"/><stop offset="1" stop-color="#D8CCAF"/></linearGradient></defs>`;
     // the raffia tassel, in strands; some of the skirt falls behind the chiles, most in front
     const RAF = ['#F6F0E2', '#ECE2CB', '#FBF7EE', '#E0D3B5', '#F1E8D4', '#D8C9A8'];
@@ -274,10 +277,17 @@ const Scene = (() => {
     }
     chiles.sort((p, q) => p.z - q.z).forEach(c => {
       const { L, w, bend } = c, back = c.z < .3;
+      const pod = `M${f(-w * .8)} 0 C ${f(-w * 1.25)} ${f(L * .2)}, ${f(-w * .8 + bend * .3)} ${f(L * .66)}, ${f(bend)} ${f(L)} C ${f(w * .7 + bend * .4)} ${f(L * .62)}, ${f(w * 1.2)} ${f(L * .22)}, ${f(w * .8)} 0 Q 0 -3 ${f(-w * .8)} 0Z`;
       s += `<g transform="translate(${f(c.x)} ${f(c.y)}) rotate(${f(c.th)})">
-        <path d="M${f(-w * .8)} 0 C ${f(-w * 1.25)} ${f(L * .2)}, ${f(-w * .8 + bend * .3)} ${f(L * .66)}, ${f(bend)} ${f(L)} C ${f(w * .7 + bend * .4)} ${f(L * .62)}, ${f(w * 1.2)} ${f(L * .22)}, ${f(w * .8)} 0 Q 0 -3 ${f(-w * .8)} 0Z" fill="url(#${back ? 'chile-dk' : 'chile'})" stroke="rgba(52,14,7,.5)" stroke-width=".6"/>
-        <path d="M${f(w * .1)} ${f(L * .1)} q ${f(-w * .5)} ${f(L * .25)} ${f(-w * .1 + bend * .3)} ${f(L * .55)}" fill="none" stroke="rgba(52,12,6,.45)" stroke-width=".8"/>
-        ${back ? '' : `<path d="M${f(-w * .55)} ${f(L * .1)} C ${f(-w * .75)} ${f(L * .32)}, ${f(-w * .45 + bend * .2)} ${f(L * .55)}, ${f(-w * .15 + bend * .5)} ${f(L * .7)}" fill="none" stroke="rgba(255,226,206,.55)" stroke-width="1.3" stroke-linecap="round"/>`}</g>`;
+        <path d="${pod}" transform="translate(2.2 2.6)" fill="#2A0A04" opacity="${back ? .18 : .3}"/>
+        <path d="${pod}" fill="url(#${back ? 'chile-dk' : 'chile'})"/>
+        <path d="${pod}" fill="url(#chile-len)" stroke="rgba(46,12,6,.55)" stroke-width=".6"/>
+        <path d="M${f(w * .1)} ${f(L * .1)} q ${f(-w * .5)} ${f(L * .25)} ${f(-w * .1 + bend * .3)} ${f(L * .55)}" fill="none" stroke="rgba(40,9,4,.5)" stroke-width=".8"/>
+        <path d="M${f(w * .45)} ${f(L * .18)} q ${f(-w * .15)} ${f(L * .2)} ${f(bend * .25)} ${f(L * .38)}" fill="none" stroke="rgba(40,9,4,.35)" stroke-width=".6"/>
+        ${back ? '' : `<path d="M${f(-w * .5)} ${f(L * .12)} C ${f(-w * .72)} ${f(L * .32)}, ${f(-w * .45 + bend * .2)} ${f(L * .55)}, ${f(-w * .15 + bend * .5)} ${f(L * .72)}" fill="none" stroke="rgba(255,214,190,.2)" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M${f(-w * .48)} ${f(L * .16)} C ${f(-w * .66)} ${f(L * .32)}, ${f(-w * .44 + bend * .2)} ${f(L * .48)}, ${f(-w * .3 + bend * .4)} ${f(L * .58)}" fill="none" stroke="rgba(255,236,222,.6)" stroke-width=".8" stroke-linecap="round"/>`}
+        <path d="M${f(-w * .75)} .6 Q 0 ${f(2.6 + w * .1)} ${f(w * .75)} .6 Q 0 -2.4 ${f(-w * .75)} .6Z" fill="${back ? '#3E3418' : '#655525'}"/>
+        <path d="M0 -.6 l-.6 -3.4" stroke="#4D4220" stroke-width="1.1" stroke-linecap="round"/></g>`;
     });
     // the skirt over the top chiles, a soft shadow under it, then the wrapped neck
     s += `<ellipse cx="0" cy="${SKIRT + 10}" rx="22" ry="10" fill="rgba(60,20,8,.22)"/><g>${skirtFront}</g>

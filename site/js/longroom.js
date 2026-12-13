@@ -1,7 +1,7 @@
 /* The long room wakes up.
    In Woman’s Two Best Friends she raises her rifle and fires one shot into the sky, and her
    Dalmatian whips his head round (Woman’s Two Best Friends). The bang startles
-   the knitter in Count Stitches Twice & Blessings Thrice: her ball of yarn drops
+   the knitter in Count Stitches Twice & Blessing Thrice: her ball of yarn drops
    straight out of the painting onto the ledge below, rolls left, tips off onto
    the saltillo, trailing yarn. The coyote in Dress for the Party You Want hops
    down after it and bats it back, and she reels it in.
@@ -92,7 +92,7 @@ const LongRoom = (() => {
     if (Y.mode !== 'home') return;
     const [x, y] = at(P.stories, BALL.cx, BALL.cy);
     Object.assign(Y, { mode: 'loose', x, y, vx: 0, vy: 30, still: 0, t0: performance.now(), batted: false, on: 'ledge', landed: false });
-    flare(.5); Sound.crackle();
+    flare(.5);
   }
 
   /* ---------- Plate 12: the sunglasses ---------- */
@@ -130,7 +130,7 @@ const LongRoom = (() => {
     setTimeout(() => {
       const h = hearts.find(q => !q.life); if (!h) return;
       Object.assign(h, { life: 1, t0: performance.now() });
-      Sound.pop();
+
     }, 900);
   }
 
@@ -148,7 +148,7 @@ const LongRoom = (() => {
   const cool = {};
   const once = (k, ms, fn) => { const now = performance.now(); if ((cool[k] || 0) > now) return; cool[k] = now + ms; fn(); };
   P.shooter.nicho.addEventListener('pointerenter', () => once('shooter', 1800, () => turnHead(1300)));
-  P.stories.nicho.addEventListener('pointerenter', () => once('stories', 2200, () => { flare(.8); Sound.crackle(); }));
+  P.stories.nicho.addEventListener('pointerenter', () => once('stories', 2200, () => { flare(.8); }));
   P.wanted.nicho.addEventListener('pointerenter', () => once('wanted', 4200, charm));
   P.wanted.nicho.addEventListener('pointerleave', () => { C.hover = false; });
   P.wanted.nicho.addEventListener('pointerenter', () => { C.hover = true; });
@@ -167,7 +167,7 @@ const LongRoom = (() => {
       aim -= 5 * k; lx -= 7 * k; ly += 4 * k;
     }
     if (!G.fired && g >= FIRE) {
-      G.fired = true; G.flash = now; turnHead(1600); Sound.bang();
+      G.fired = true; G.flash = now; turnHead(1600);
       if (!reduce) {
         const [mx, my] = at(P.shooter, ...muzzleAt(AIM, ...LIFT));
         let n = 0;
@@ -214,7 +214,7 @@ const LongRoom = (() => {
       if (Y.y >= groundY) {
         Y.y = groundY;
         if (Y.vy > 90) {
-          Sound.boing(Math.min(1, Y.vy / 600)); Y.vy = -Y.vy * (Y.on === 'ledge' ? .34 : .4);
+          Y.vy = -Y.vy * (Y.on === 'ledge' ? .34 : .4);
           if (Y.on === 'ledge' && !Y.landed) { Y.landed = true; Y.vx = -95; }   // the first bounce kicks it off to the left
         } else Y.vy = 0;
       }
@@ -231,7 +231,7 @@ const LongRoom = (() => {
       if (!Y.batted && !reduce) {
         Room.chase = Y.x + 50;
         if (Room.foxX != null && onFloor && Math.abs(Room.foxX - (Y.x + 50)) < 12 && Math.abs(Y.vx) < 40) {
-          Y.batted = true; Room.chase = null; Y.vx = -175; Y.vy = -280; Y.still = 0; Sound.boing(.7);
+          Y.batted = true; Room.chase = null; Y.vx = -175; Y.vy = -280; Y.still = 0;
         }
       } else Room.chase = null;
       // then she reels it back in
@@ -290,7 +290,7 @@ const LongRoom = (() => {
     for (const h of hearts) {
       if (!h.life) continue;
       const v = (now - h.t0) / 1700;
-      if (v >= 1) { h.life = 0; h.el.style.opacity = 0; flare(1); Sound.crackle(); continue; }
+      if (v >= 1) { h.life = 0; h.el.style.opacity = 0; flare(1); continue; }
       // a leap: it shoots up fast (peak ~220px a third of the way along), then floats down onto her fire
       const [x0, y0] = at(P.wanted, 262, 258), [x1, y1] = at(P.stories, 402, 340), e = io(v);
       const x = lerp(x0, x1, e), y = lerp(y0, y1, e) - Math.sin(Math.PI * Math.pow(v, .62)) * 220 + Math.sin(v * 18) * 3;

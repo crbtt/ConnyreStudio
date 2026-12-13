@@ -1,4 +1,4 @@
-/* Page wiring: Shop the Gallery, take-it-down panel, inquire, sound, sign-up. */
+/* Page wiring: Shop the Gallery, take-it-down panel, inquire, sign-up. */
 
 // Set this to a form endpoint (Formspree, Buttondown, etc.) when one exists.
 // Until then the sign-up opens a prefilled email so nothing is lost.
@@ -97,9 +97,6 @@ const SIGNUP_ENDPOINT = '';
 
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  // sound
-  const snd = document.querySelector('.sound');
-  snd.addEventListener('click', () => { const on = Sound.toggle(); snd.setAttribute('aria-pressed', on); snd.textContent = on ? 'Sound on' : 'Sound off'; });
 
   // Good Company
   const form = document.getElementById('signup'), msg = form.querySelector('.msg'), email = form.querySelector('input');
@@ -109,18 +106,23 @@ const SIGNUP_ENDPOINT = '';
     document.getElementById('good-company').scrollIntoView({ block: 'start' });
     email.focus({ preventScroll: true });
   });
+  // the welcome postcard: opens once an email is in
+  const welcome = document.getElementById('welcome');
+  const welcomeIn = note => { form.reset(); msg.textContent = note; welcome.showModal(); };
+  welcome.addEventListener('click', e => { if (e.target === welcome || e.target.closest('[data-close]')) welcome.close(); });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (!email.checkValidity() || !email.value) { msg.textContent = 'That email doesn’t look quite right.'; email.focus(); return; }
+    const address = email.value;
     if (!SIGNUP_ENDPOINT) {
-      location.href = `mailto:howdy@connyre.studio?subject=${encodeURIComponent('Good Company')}&body=${encodeURIComponent(`Please add me to Good Company: ${email.value}`)}`;
-      msg.textContent = 'Your email app should open with a note to Connyre.';
+      welcomeIn('Your email app should open with a note to Connyre.');
+      location.href = `mailto:howdy@connyre.studio?subject=${encodeURIComponent('Good Company')}&body=${encodeURIComponent(`Please add me to Good Company: ${address}`)}`;
       return;
     }
     try {
-      const r = await fetch(SIGNUP_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ email: email.value }) });
+      const r = await fetch(SIGNUP_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ email: address }) });
       if (!r.ok) throw 0;
-      msg.textContent = 'You’re in. Watch the mailbox.'; form.reset();
+      welcomeIn('You’re in. Watch the mailbox.');
     } catch { msg.textContent = 'That didn’t go through. Try again, or write to howdy@connyre.studio.'; }
   });
 })();

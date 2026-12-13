@@ -137,14 +137,6 @@ const Interior = (() => {
   }
 
   /* ---------- the things in the room ---------- */
-  function lanternHoles() {
-    const h = [];
-    for (let row = 0; row < 6; row++) for (let k = 0; k < 6; k++) {
-      const x = 695.5 + k * 6.2 + (row % 2) * 3.1, y = 662 + row * 8;
-      if (x < 728) h.push([f1(x), f1(y)]);
-    }
-    return h;
-  }
 
   // a columnar cactus in the olla: three ribbed stems (a tall one and two
   // elbowed arms), areoles with pale spines down each rib
@@ -242,7 +234,8 @@ const Interior = (() => {
       <linearGradient id="fold" x1="0" x2="1"><stop offset="0" stop-color="#3a2014" stop-opacity=".4"/><stop offset=".18" stop-color="#3a2014" stop-opacity="0"/><stop offset=".42" stop-color="#3a2014" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity=".08"/><stop offset=".82" stop-color="#3a2014" stop-opacity=".12"/><stop offset="1" stop-color="#3a2014" stop-opacity=".45"/></linearGradient>
       <radialGradient id="puff" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a1408" stop-opacity=".42"/></radialGradient>
       <radialGradient id="olla" cx=".36" cy=".34" r=".78"><stop offset="0" stop-color="#B07A4E"/><stop offset=".45" stop-color="#7A4A2C"/><stop offset="1" stop-color="#2E190E"/></radialGradient>
-      <linearGradient id="tin" x1="0" x2="1"><stop offset="0" stop-color="#4E4A44"/><stop offset=".22" stop-color="#BDB7AA"/><stop offset=".4" stop-color="#8E887C"/><stop offset=".7" stop-color="#6A655C"/><stop offset="1" stop-color="#3C3934"/></linearGradient>
+      <linearGradient id="iron" x1="0" x2="1"><stop offset="0" stop-color="#070504"/><stop offset=".24" stop-color="#2A211A"/><stop offset=".42" stop-color="#15100C"/><stop offset=".8" stop-color="#0D0A08"/><stop offset="1" stop-color="#050403"/></linearGradient>
+      <radialGradient id="kokoglow"><stop offset="0" stop-color="#FFD58A" stop-opacity=".55"/><stop offset="1" stop-color="#FF9E4A" stop-opacity="0"/></radialGradient>
       <linearGradient id="wax" x1="0" x2="1"><stop offset="0" stop-color="#8E5F22"/><stop offset=".3" stop-color="#E5B45C"/><stop offset=".6" stop-color="#C98F3A"/><stop offset="1" stop-color="#7E521C"/></linearGradient>
       <radialGradient id="candleglow"><stop offset="0" stop-color="#FFE2A0" stop-opacity=".8"/><stop offset=".4" stop-color="#FFAE5A" stop-opacity=".28"/><stop offset="1" stop-color="#FFAE5A" stop-opacity="0"/></radialGradient>
       <radialGradient id="flame" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#FFF8DC"/><stop offset=".5" stop-color="#FFC75E"/><stop offset="1" stop-color="#F08A2E"/></radialGradient>
@@ -309,15 +302,23 @@ const Interior = (() => {
       <g style="fill:var(--clay)"><path d="M352 664 l-6 -5 l3 7Z M438 663 l6 -5 l-3 7Z M352 727 l-6 5 l3 -7Z M440 725 l6 5 l-3 -7Z"/></g>
     </g>
 
-    <!-- punched-tin lantern and beeswax pillars on a clay plate -->
+    <!-- a dark, hand-forged iron lantern with Kokopelli cut through its face (lit from inside at
+         Cocktail hour), and beeswax pillars on a clay plate -->
     <ellipse cx="736" cy="720" rx="62" ry="6" fill="url(#contact)"/>
     <ellipse cx="760" cy="718" rx="28" ry="4" fill="#9A5E3A"/>
-    <rect x="691" y="652" width="40" height="62" fill="url(#tin)"/>
-    <g fill="#26221E">${lanternHoles().map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1"/>`).join('')}</g>
-    <path d="M691 656 h40 M691 710 h40" stroke="#2E2A25" stroke-width="1.4"/>
-    <path d="M686 654 L711 626 L736 654Z" fill="url(#tin)"/><path d="M686 654 h50" stroke="#3A3631" stroke-width="2"/>
-    <circle cx="711" cy="620" r="5.5" fill="none" stroke="#7A746A" stroke-width="2"/>
-    <rect x="688" y="712" width="46" height="6" rx="1.5" fill="url(#tin)"/>
+    <rect x="690" y="652" width="42" height="62" rx="1.5" fill="url(#iron)"/>
+    <g class="koko-glow"><ellipse cx="711" cy="684" rx="30" ry="34" fill="url(#kokoglow)"/></g>
+    <g class="koko" transform="translate(700 662) scale(1.15)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">
+      <circle cx="10" cy="6" r="2.6" stroke-width="2"/>
+      <path d="M9 3.6 L6.5 -0.8 M11 3.6 L12.6 -0.6 M8.6 9 Q2.4 10.6 5.6 17.4 M9 9 L9.4 18 M11.6 7.6 L19.6 15.4 M9.4 11.4 L14.4 11.8 L16 13 M9.4 18 L5.4 23.6 L7.4 30 L4.8 30.6 M9.6 18 L13.6 22.8 L12.4 30 L15 30.4"/>
+    </g>
+    <path d="M690 657 h42 M690 709 h42" stroke="#0E0B09" stroke-width="2"/>
+    <path d="M692 653 v60 M730 653 v60" stroke="#4A3A2E" stroke-width="1" opacity=".7"/>
+    <g fill="#7A4424" opacity=".55"><circle cx="696" cy="700" r="1.6"/><circle cx="726" cy="664" r="1.2"/><circle cx="723" cy="705" r="2"/><circle cx="699" cy="669" r="1"/><path d="M714 711 q4 -2 9 0 v2 h-9Z"/></g>
+    <path d="M684 654 L711 624 L738 654Z" fill="url(#iron)"/><path d="M684 654 h54" stroke="#0E0B09" stroke-width="2.4"/>
+    <path d="M711 624 L700 642" stroke="#5A4636" stroke-width="1" opacity=".6"/>
+    <circle cx="711" cy="618" r="5.5" fill="none" stroke="#2A211B" stroke-width="2.2"/>
+    <rect x="687" y="712" width="48" height="6" rx="1.5" fill="url(#iron)"/>
     <rect x="740" y="668" width="22" height="50" fill="url(#wax)"/><ellipse cx="751" cy="668" rx="11" ry="2.4" fill="#D9A24C"/><path d="M751 667 v-6" stroke="#2a1a10" stroke-width="1.2"/>
     <rect x="765" y="690" width="16" height="28" fill="url(#wax)"/><ellipse cx="773" cy="690" rx="8" ry="2" fill="#D9A24C"/><path d="M773 689 v-5" stroke="#2a1a10" stroke-width="1.1"/>
     <g class="pillar-flame"><circle cx="751" cy="648" r="42" fill="url(#candleglow)"/><path d="M751 653 q-5 -7.5 0 -18 q5 10.5 0 18Z" fill="url(#flame)"/></g>

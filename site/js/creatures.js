@@ -10,56 +10,6 @@
 // shared between the residents: who is chasing what, and where the fox is
 const Room = { chase: null, foxX: null, pointer: null };
 
-const Sound = (() => {
-  let ctx = null, on = false;
-  const ensure = () => (ctx ||= new (window.AudioContext || window.webkitAudioContext)());
-  function noiseBurst(t, dur, gain, freq) {
-    const c = ensure(), len = Math.ceil(c.sampleRate * dur), buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2; g.gain.value = gain;
-    src.connect(f).connect(g).connect(c.destination); src.start(t);
-  }
-  return {
-    get on() { return on; },
-    toggle() { on = !on; if (on) ensure().resume(); return on; },
-    rattle(sec = .9) { if (!on) return; const c = ensure(); for (let t = 0; t < sec; t += .028) noiseBurst(c.currentTime + t, .022, .18 * (1 - t / sec * .5), 5200); },
-    honk() {
-      if (!on) return; const c = ensure(), g = c.createGain(); g.connect(c.destination);
-      [[0, .16], [.22, .34]].forEach(([a, b]) => { [370, 466].forEach(fq => { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = fq; const og = c.createGain(); og.gain.setValueAtTime(0, c.currentTime + a); og.gain.linearRampToValueAtTime(.05, c.currentTime + a + .01); og.gain.setValueAtTime(.05, c.currentTime + b - .02); og.gain.linearRampToValueAtTime(0, c.currentTime + b); o.connect(og).connect(g); o.start(c.currentTime + a); o.stop(c.currentTime + b + .02); }); });
-    },
-    // Woman’s Two Best Friends' rifle: a sharp crack, a low thump, a short ring off the plaster
-    bang() {
-      if (!on) return; const c = ensure(), t = c.currentTime;
-      noiseBurst(t, .07, .34, 1500);
-      noiseBurst(t + .004, .32, .16, 360);
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(46, t + .24);
-      g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + .3);
-      o.connect(g).connect(c.destination); o.start(t); o.stop(t + .32);
-    },
-    boing(v = 1) {
-      if (!on) return; const c = ensure(), t = c.currentTime, o = c.createOscillator(), g = c.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(170, t + .22);
-      g.gain.setValueAtTime(.09 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
-      o.connect(g).connect(c.destination); o.start(t); o.stop(t + .27);
-    },
-    pop() {
-      if (!on) return; const c = ensure(), t = c.currentTime, o = c.createOscillator(), g = c.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(1500, t + .1);
-      g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + .14);
-      o.connect(g).connect(c.destination); o.start(t); o.stop(t + .15);
-    },
-    crackle() { if (!on) return; const c = ensure(); for (let i = 0; i < 7; i++) noiseBurst(c.currentTime + Math.random() * .5, .015, .12, 1800 + Math.random() * 2400); },
-    toot(n = 0) {
-      if (!on) return; const c = ensure(), o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
-      const scale = [392, 440, 494, 587, 659]; o.type = 'sawtooth'; o.frequency.value = scale[n % scale.length];
-      f.type = 'lowpass'; f.frequency.value = 1800; g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(.06, c.currentTime + .03); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + .35);
-      o.connect(f).connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + .4);
-    },
-  };
-})();
-
 const Creatures = (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canHover = matchMedia('(hover: hover)').matches;
@@ -285,7 +235,7 @@ const Creatures = (() => {
       A = Scene.stageRect(sc, home); st.k = kHome();
       st.hist = resample(SPINE.map(toStage), 1.5); st.path = exitPath(); st.s = 0;
       st.mode = 'out'; st.t0 = performance.now(); st.ran++;
-      Sound.rattle(.6);
+
     }
     let last = performance.now();
     function tick(now) {
@@ -305,7 +255,7 @@ const Creatures = (() => {
       if (ptr.t && now - ptr.t < 6000) want = clamp((lookAngle(rig, 96, 60) + 20) * .22, -14, 12);
       // rattle when you lean in close
       const near = st.mode === 'home' && inRect(nicho, -20);
-      if (near && !st.wasNear) { st.rattle = now; Sound.rattle(.9); }
+      if (near && !st.wasNear) { st.rattle = now; }
       st.wasNear = near;
       const rattling = (near && now - st.rattle < 1100) || (st.mode === 'out' && t < .7);
       rig.set('rattle', rattling ? `rotate(${(Math.sin(now / 1000 * 70) * 7).toFixed(2)}deg)` : `rotate(${(Math.sin(now / 1000 * 1.3) * 1.2).toFixed(2)}deg)`);
@@ -454,8 +404,8 @@ const Creatures = (() => {
     const band = ['bass', 'guitar', 'horn', 'fiddle'];
 
     function puff(x, y, big = 1) { const p = puffs.find(q => q.life <= 0); if (!p) return; Object.assign(p, { life: 1, x, y, vx: -40 - Math.random() * 60, vy: -20 - Math.random() * 30, s: big }); }
-    function note(x, y) { const n = notes.find(q => q.life <= 0); if (!n) return; Object.assign(n, { life: 1, x, y, vx: 10 + Math.random() * 20 }); n.el.textContent = Math.random() < .5 ? '♪' : '♫'; Sound.toot(T.noteN++); }
-    function start() { if (T.mode !== 'home') return; T.mode = 'drive'; T.t0 = performance.now(); T.ran++; Sound.honk(); }
+    function note(x, y) { const n = notes.find(q => q.life <= 0); if (!n) return; Object.assign(n, { life: 1, x, y, vx: 10 + Math.random() * 20 }); n.el.textContent = Math.random() < .5 ? '♪' : '♫'; }
+    function start() { if (T.mode !== 'home') return; T.mode = 'drive'; T.t0 = performance.now(); T.ran++; }
     document.querySelectorAll('[data-wake="truck"]').forEach(b => b.addEventListener('click', start));
 
     let last = performance.now();
