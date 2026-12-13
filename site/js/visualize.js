@@ -213,7 +213,11 @@ const Viz = (() => {
     const w = WORK[id]; if (!w) return;
     const n = S.pieces.length, wallIn = (S.photo ? S.wallFt : WALL_FT) * 12;
     const el = document.createElement('div');
-    el.innerHTML = `<img src="${w.src}" alt="${w.title}">`;
+    el.innerHTML = `<img src="${esc(w.src)}" alt="${esc(w.title)}">`;
+    // A piece that only exists in Shopify comes from its CDN: ask for it with CORS so
+    // "Save picture" can draw it (and fall back to a plain load if that's refused).
+    const im = el.firstChild;
+    if (/^https?:/.test(w.src)) { im.crossOrigin = 'anonymous'; im.onerror = () => { im.onerror = null; im.removeAttribute('crossorigin'); im.src = w.src; }; im.src = w.src; }
     el.tabIndex = 0;
     // hang it beside whatever is already up, 8 in apart, at eye level
     const right = S.pieces.reduce((m, q) => Math.max(m, q.x + q.size / 2 + (q.frame === 'mat' ? 4 : q.frame === 'float' ? 1.25 : 0)), -Infinity);
@@ -252,20 +256,14 @@ const Viz = (() => {
       else { g.drawImage(img, x, y, s, s); g.restore(); }
     }
     if (S.light === 'dusk') { g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(255,170,120,.22)'; g.fillRect(0, 0, W, H); }
+    try { c.toDataURL('image/png', 0); } catch { console.warn('Viz: a piece could not be drawn into the picture.'); return; }
     c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'connyre-on-my-wall.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
   }
 
   function pressed(group, btn) { group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn)); }
 
   function init() {
-    const tray = document.getElementById('viz-tray');
-    WORKS.forEach(w => {
-      const b = document.createElement('button');
-      b.innerHTML = `<img src="${w.src}" alt="" loading="lazy"><span>${w.title}</span>`;
-      b.setAttribute('aria-label', `Hang ${w.title}`);
-      b.addEventListener('click', () => add(w.id));
-      tray.appendChild(b);
-    });
+    sync();
     const wp = document.getElementById('viz-wall-pick');
     wp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pressed(wp, b); S.room = b.dataset.room; clearPhoto(); drawWall(); });
     const lp = document.getElementById('viz-light');
@@ -294,5 +292,24 @@ const Viz = (() => {
   }
   const clampNum = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  return { init, add, open(id) { document.getElementById('casita').scrollIntoView({ behavior: 'smooth' }); add(id); } };
+  // The tray: one button per work. Called again when the live Shopify catalogue
+  // renames works or adds new pieces.
+  const trayBtns = new Map();
+  function sync() {
+    const tray = document.getElementById('viz-tray');
+    WORKS.forEach(w => {
+      let b = trayBtns.get(w.id);
+      if (!b) {
+        b = document.createElement('button');
+        b.innerHTML = `<img src="${esc(w.src)}" alt="" loading="lazy"><span></span>`;
+        b.addEventListener('click', () => add(w.id));
+        tray.appendChild(b); trayBtns.set(w.id, b);
+      }
+      b.querySelector('span').textContent = w.title;
+      b.setAttribute('aria-label', `Hang ${w.title}`);
+    });
+    if (S.sel) select(S.sel);
+  }
+
+  return { init, add, sync, open(id) { document.getElementById('casita').scrollIntoView({ behavior: 'smooth' }); add(id); } };
 })();

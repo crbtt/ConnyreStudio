@@ -14,34 +14,55 @@ const SIGNUP_ENDPOINT = '';
 
   // Shop the Gallery: three dropdowns. Each holds the works of its series, two rows
   // at a time behind "See more"; an empty series just says "Coming soon".
+  // Each dropdown's sync() draws it from WORKS and, after the live Shopify catalogue
+  // arrives, patches the cards in place (titles, Sold/Available, new pieces).
   const status = w => w.sold ? 'sold' : 'available';
-  document.querySelectorAll('.drawer').forEach(d => {
-    const body = d.querySelector('.drawer-body'), works = WORKS.filter(w => w.series === d.dataset.series);
-    if (!works.length) { body.innerHTML = '<p class="soon">Coming soon</p>'; return; }
+  const tagHTML = w => w.sold ? '<span class="tag sold-tag" aria-hidden="true">Sold</span>' : '<span class="tag avail" aria-hidden="true">Available</span>';
+  function card(w) {
+    const b = document.createElement('button');
+    b.className = 'sheet';
+    b.dataset.work = w.id;
+    b.innerHTML = `<img src="${esc(w.src)}" alt="" loading="lazy"><div class="sheet-cap"><span></span><i></i></div>` + tagHTML(w);
+    return patch(b, w);
+  }
+  function patch(b, w) {
+    b.setAttribute('aria-label', `${w.title}, ${w.year}, ${status(w)}. Open details`);
+    b.querySelector('.sheet-cap span').textContent = w.caption;
+    b.querySelector('.sheet-cap i').textContent = w.year;
+    const tag = b.querySelector('.tag');
+    if (tag.classList.contains('sold-tag') !== !!w.sold) tag.outerHTML = tagHTML(w);
+    return b;
+  }
+  const drawers = [...document.querySelectorAll('.drawer')].map(d => {
+    const body = d.querySelector('.drawer-body');
     const grid = document.createElement('div');
     grid.className = 'sheets'; grid.id = `${d.id}-sheets`;
-    works.forEach(w => {
-      const b = document.createElement('button');
-      b.className = 'sheet';
-      b.dataset.work = w.id;
-      b.setAttribute('aria-label', `${w.title}, ${w.year}, ${status(w)}. Open details`);
-      b.innerHTML = `<img src="${w.src}" alt="" loading="lazy"><div class="sheet-cap"><span>${w.caption}</span><i>${w.year}</i></div>`
-        + (w.sold ? '<span class="tag sold-tag" aria-hidden="true">Sold</span>' : '<span class="tag avail" aria-hidden="true">Available</span>');
-      grid.appendChild(b);
-    });
     const more = document.createElement('button');
     more.className = 'see-more mono';
     more.setAttribute('aria-controls', grid.id);
-    body.append(grid, more);
-    let expanded = false;
+    let expanded = false, count = 0;
     function fit() {
       const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length;
       if (!d.open || !cols) return; // closed dropdowns have no layout; refit on toggle
       const limit = cols * 2;
       [...grid.children].forEach((c, i) => { c.hidden = !expanded && i >= limit; });
-      more.hidden = works.length <= limit;
+      more.hidden = count <= limit;
       more.textContent = expanded ? 'See fewer' : 'See more';
       more.setAttribute('aria-expanded', expanded);
+    }
+    function sync() {
+      const works = WORKS.filter(w => w.series === d.dataset.series);
+      count = works.length;
+      if (!works.length) { body.innerHTML = '<p class="soon">Coming soon</p>'; return; }
+      if (grid.parentNode !== body) { body.textContent = ''; body.append(grid, more); }
+      const have = new Map([...grid.children].map(c => [c.dataset.work, c]));
+      works.forEach((w, i) => {
+        const b = have.has(w.id) ? patch(have.get(w.id), w) : card(w);
+        have.delete(w.id);
+        if (grid.children[i] !== b) grid.insertBefore(b, grid.children[i] || null);
+      });
+      have.forEach(c => c.remove()); // works that moved to another dropdown
+      fit();
     }
     more.addEventListener('click', () => {
       expanded = !expanded; fit();
@@ -49,8 +70,21 @@ const SIGNUP_ENDPOINT = '';
     });
     d.addEventListener('toggle', fit);
     new ResizeObserver(fit).observe(grid);
-    fit();
+    sync();
+    return sync;
   });
+
+  // Titles under the nicho paintings and in their labels, when Shopify names a work.
+  function syncNichos() {
+    document.querySelectorAll('.nicho > .work-hit[data-work]').forEach(hit => {
+      const w = WORK[hit.dataset.work], t = hit.parentElement.querySelector('.niche-title'); if (!w) return;
+      if (t) { t.className = w.titled ? 'niche-title' : 'niche-title is-plate'; t.textContent = w.titled ? `“${w.title}”` : w.title; }
+      const label = w.n ? `${w.title}, Plate ${w.n}` : w.title;
+      hit.setAttribute('aria-label', `${label}. Open details`);
+      const art = hit.parentElement.querySelector('img.art'); if (art) art.alt = label;
+    });
+  }
+  function syncAll() { drawers.forEach(f => f()); syncNichos(); Viz.sync(); if (panel.open && current) open(current.id); }
 
   // The skip link, "Work" and "All 30 works" open 30x30 Studies and land on it.
   const studies = document.getElementById('studies');
@@ -66,6 +100,7 @@ const SIGNUP_ENDPOINT = '';
 
   // take-it-down panel
   const panel = document.getElementById('panel');
+  const buy = document.getElementById('panel-buy');
   let current = null;
   function open(id) {
     const w = WORK[id]; if (!w) return; current = w;
@@ -78,8 +113,12 @@ const SIGNUP_ENDPOINT = '';
     document.getElementById('panel-specs').textContent = [w.medium, w.size && `${w.size}″ × ${w.size}″`, w.year].filter(Boolean).join(' · ');
     document.getElementById('panel-meta').textContent = SERIES[w.series].name;
     document.getElementById('panel-title').textContent = w.title;
-    // a sold work can't be bought: no Buy now button, only the Sold tag
-    const buy = document.getElementById('panel-buy'); buy.href = BUY(w); buy.hidden = w.sold;
+    // A sold work can't be bought: no Buy now button, only the Sold tag. With a Shopify
+    // store, Buy now goes to checkout and shows only for works with a live product;
+    // without one it opens the prefilled email, as before.
+    if (Shop.configured) { buy.href = `#work/${w.no}`; buy.hidden = w.sold || !w.variant; }
+    else { buy.href = BUY(w); buy.hidden = w.sold; }
+    if (buy.getAttribute('aria-busy') !== 'true') buy.removeAttribute('aria-disabled');
     if (!panel.open) panel.showModal();
     history.replaceState(null, '', `#work/${w.no}`);
   }
@@ -87,13 +126,47 @@ const SIGNUP_ENDPOINT = '';
   panel.querySelector('.panel-close').addEventListener('click', () => panel.close());
   panel.addEventListener('click', e => { if (e.target === panel) panel.close(); });
   document.getElementById('panel-viz').addEventListener('click', () => { panel.close(); Viz.open(current.id); });
+
+  // Buy now with a store: one cart with this one piece, then Shopify's checkout page.
+  // The button is busy (and ignores more clicks) while the cart is made. If someone
+  // bought the piece first, it turns Sold here.
+  const busy = on => { if (on) { buy.setAttribute('aria-busy', 'true'); buy.setAttribute('aria-disabled', 'true'); } else { buy.removeAttribute('aria-busy'); buy.removeAttribute('aria-disabled'); } };
+  buy.addEventListener('click', async e => {
+    if (!Shop.configured) return; // the prefilled email link
+    e.preventDefault();
+    const w = current;
+    if (!w || !w.variant || w.sold || buy.getAttribute('aria-busy') === 'true') return;
+    busy(true);
+    const r = await Shop.checkout(w.variant);
+    if (r.url) { location.assign(r.url); return; } // stays busy until the page goes
+    busy(false);
+    if (r.soldOut) { w.sold = true; w.variant = null; syncAll(); }
+    else console.warn('Shop: checkout could not start.', r.error);
+  });
+  addEventListener('pageshow', e => { if (e.persisted) busy(false); }); // back from checkout
+
   document.addEventListener('click', e => {
     const hit = e.target.closest('[data-work]'); if (hit) { e.preventDefault(); open(hit.dataset.work); return; }
     const inq = e.target.closest('[data-inquire]'); if (inq) { inq.href = INQUIRE(WORK[inq.dataset.inquire]); return; }
     const viz = e.target.closest('[data-visualize]'); if (viz) Viz.open(viz.dataset.visualize);
   });
-  const m = location.hash.match(/^#work\/(\d+)/);
-  if (m) { const w = WORKS.find(x => x.no === m[1].padStart(2, '0')); if (w) open(w.id); }
+  // #work/07 opens a painting; #work/<handle> opens a piece that only exists in Shopify.
+  const openFromHash = () => {
+    const m = location.hash.match(/^#work\/([\w-]+)/); if (!m) return false;
+    const key = /^\d+$/.test(m[1]) ? m[1].padStart(2, '0') : m[1];
+    const w = WORKS.find(x => x.no === key); if (w) open(w.id);
+    return !!w;
+  };
+  const deepLinked = /^#work\//.test(location.hash) && !openFromHash();
+
+  // The live catalogue: drawn over the built-in list once it arrives. With no store,
+  // or if Shopify is slow or down, the page stays as data.js drew it.
+  Shop.load().then(products => {
+    if (!products) return;
+    applyLive(products);
+    syncAll();
+    if (deepLinked && !panel.open) openFromHash();
+  });
 
   document.getElementById('year').textContent = new Date().getFullYear();
 
