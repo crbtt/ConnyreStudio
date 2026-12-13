@@ -168,6 +168,12 @@ const SIGNUP_ENDPOINT = '';
     if (deepLinked && !panel.open) openFromHash();
   });
 
+  // The browser's toolbar colour follows the sky of the light setting.
+  const theme = document.querySelector('meta[name="theme-color"]');
+  const skyTone = () => { const c = getComputedStyle(document.documentElement).getPropertyValue('--sky-top').trim(); if (c) theme.content = c; };
+  new MutationObserver(skyTone).observe(document.documentElement, { attributes: true, attributeFilter: ['data-hour'] });
+  skyTone();
+
   document.getElementById('year').textContent = new Date().getFullYear();
 
   // sound
