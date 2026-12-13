@@ -97,7 +97,7 @@ test('one more work sold: only its card changes', async ({ page }) => {
   const [c, t] = [await card.boundingBox(), await card.locator('.sold-tag').boundingBox()];
   const m = 6, box = { x: Math.min(c.x, t.x) - m, y: Math.min(c.y, t.y) - m };
   box.width = Math.max(c.x + c.width, t.x + t.width) + m - box.x; box.height = Math.max(c.y + c.height, t.y + t.height) + m - box.y;
-  const shot = PNG.sync.read(await page.screenshot({ fullPage: true }));
+  const shot = PNG.sync.read(await page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' }));
   const base = PNG.sync.read(fs.readFileSync(path.join(__dirname, '__screenshots__', 'desktop-noon.png')));
   expect([shot.width, shot.height]).toEqual([base.width, base.height]);
   let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;

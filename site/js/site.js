@@ -22,7 +22,8 @@ const SIGNUP_ENDPOINT = '';
     const b = document.createElement('button');
     b.className = 'sheet';
     b.dataset.work = w.id;
-    b.innerHTML = `<img src="${esc(w.src)}" alt="" loading="lazy"><div class="sheet-cap"><span></span><i></i></div>` + tagHTML(w);
+    b.innerHTML = `<img src="${esc(Art.url(w.src))}" alt="" loading="lazy" decoding="async"><div class="sheet-cap"><span></span><i></i></div>` + tagHTML(w);
+    Art.fallback(b.querySelector('img'), w.src);
     return patch(b, w);
   }
   function patch(b, w) {
@@ -104,7 +105,7 @@ const SIGNUP_ENDPOINT = '';
   let current = null;
   function open(id) {
     const w = WORK[id]; if (!w) return; current = w;
-    document.getElementById('panel-img').src = w.src;
+    Art.set(document.getElementById('panel-img'), w.src);
     document.getElementById('panel-img').alt = w.title;
     document.getElementById('panel-cap').textContent = w.caption;
     document.getElementById('panel-year').textContent = w.year;

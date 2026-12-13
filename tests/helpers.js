@@ -44,15 +44,18 @@ async function load(page, hour, path) {
 }
 
 // Waits (polling from Node, since the page's own timers are paused) until every image
-// the page asked for has loaded. Lazy images out of view (cards behind "See more",
-// tray thumbnails scrolled off to the side) are never requested; network idle covers
-// the lazy ones that were.
+// the page has asked for is loaded and decoded. Lazy images it hasn't asked for (cards
+// behind "See more", tray thumbnails scrolled off to the side) are skipped.
 async function allImagesIn(page) {
   for (let i = 0; i < 300; i++) {
-    const done = await page.evaluate(() => [...document.images].every(i => i.complete || i.loading === 'lazy'));
-    if (done) return;
+    const done = await page.evaluate(() => {
+      const asked = new Set(performance.getEntriesByType('resource').map(e => e.name));
+      return [...document.images].every(i => i.complete || (i.loading === 'lazy' && !asked.has(i.currentSrc) && !asked.has(i.src)));
+    });
+    if (done) break;
     await page.waitForTimeout(100);
   }
+  await page.evaluate(() => Promise.all([...document.images].filter(i => i.complete && i.naturalWidth).map(i => i.decode().catch(() => {}))));
 }
 
 const idle = page => page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
@@ -60,6 +63,11 @@ const idle = page => page.waitForLoadState('networkidle', { timeout: 20_000 }).c
 // Scrolls through the whole page so anything lazy-loaded is in, then back to the top,
 // advancing the fake clock by the same amounts every time.
 async function settle(page) {
+  // everything the first screen asks for (including script-loaded sprites) is in
+  // before any time passes, so the clock always starts from the same state
+  await idle(page);
+  await allImagesIn(page);
+  await page.waitForTimeout(300);
   await page.clock.runFor(1500);
   await idle(page);
   const height = await page.evaluate(() => document.documentElement.scrollHeight);

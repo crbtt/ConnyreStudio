@@ -213,10 +213,10 @@ const Viz = (() => {
     const w = WORK[id]; if (!w) return;
     const n = S.pieces.length, wallIn = (S.photo ? S.wallFt : WALL_FT) * 12;
     const el = document.createElement('div');
-    el.innerHTML = `<img src="${esc(w.src)}" alt="${esc(w.title)}">`;
+    el.innerHTML = `<img src="${esc(Art.url(w.src))}" width="552" height="552" alt="${esc(w.title)}" decoding="async">`;
     // A piece that only exists in Shopify comes from its CDN: ask for it with CORS so
     // "Save picture" can draw it (and fall back to a plain load if that's refused).
-    const im = el.firstChild;
+    const im = Art.fallback(el.firstChild, w.src);
     if (/^https?:/.test(w.src)) { im.crossOrigin = 'anonymous'; im.onerror = () => { im.onerror = null; im.removeAttribute('crossorigin'); im.src = w.src; }; im.src = w.src; }
     el.tabIndex = 0;
     // hang it beside whatever is already up, 8 in apart, at eye level
@@ -301,7 +301,8 @@ const Viz = (() => {
       let b = trayBtns.get(w.id);
       if (!b) {
         b = document.createElement('button');
-        b.innerHTML = `<img src="${esc(w.src)}" alt="" loading="lazy"><span></span>`;
+        b.innerHTML = `<img src="${esc(Art.url(w.src))}" alt="" loading="lazy" decoding="async"><span></span>`;
+        Art.fallback(b.querySelector('img'), w.src);
         b.addEventListener('click', () => add(w.id));
         tray.appendChild(b); trayBtns.set(w.id, b);
       }

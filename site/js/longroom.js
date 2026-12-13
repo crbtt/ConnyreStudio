@@ -34,7 +34,7 @@ const LongRoom = (() => {
   }
   const pct = (p, x, y) => `${(x / p.W * 100).toFixed(2)}% ${(y / p.H * 100).toFixed(2)}%`;
   function layer(p, src, pivot) {
-    const im = el('img', 'layer', p.hang); im.src = src; im.alt = ''; im.draggable = false; im.decoding = 'async';
+    const im = el('img', 'layer', p.hang); Art.set(im, src); im.alt = ''; im.draggable = false; im.decoding = 'async';
     im.style.transformOrigin = pct(p, ...pivot);
     return im;
   }
@@ -84,7 +84,7 @@ const LongRoom = (() => {
   const strandSvg = document.createElementNS(svgNS, 'svg');
   strandSvg.setAttribute('class', 'strand'); strandSvg.setAttribute('aria-hidden', 'true');
   const strand = document.createElementNS(svgNS, 'path'); strandSvg.appendChild(strand); stage.appendChild(strandSvg);
-  const yarn = el('img', 'yarn', stage); yarn.src = 'art/cut/stories-yarn.png'; yarn.alt = '';
+  const yarn = el('img', 'yarn', stage); Art.set(yarn, 'art/cut/stories-yarn.png'); yarn.alt = '';
   // where the ball sits in the painting (crop box and centre) and where its yarn leaves the canvas
   const BALL = { x: 80, y: 386, w: 73, h: 71, cx: 116, cy: 421 }, ANCHOR = [150, 447];
   const Y = { mode: 'home', x: 0, y: 0, vx: 0, vy: 0, rot: 0, still: 0, t0: 0, hopFrom: null };

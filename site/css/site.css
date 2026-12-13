@@ -29,6 +29,7 @@
 html { scroll-behavior: smooth; }
 body { margin: 0; background: #C9AE8C; color: var(--ink); font-family: 'Archivo', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; }
+picture { display: contents; } /* WebP wrappers (index.html) lay out as if only the img were there */
 a { color: var(--clay); text-decoration: none; }
 a:hover { color: var(--ink); }
 button { font: inherit; color: inherit; cursor: pointer; }

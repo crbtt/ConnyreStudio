@@ -25,7 +25,7 @@ class Rig {
       if (p.poly) clip.style.clipPath = 'polygon(' + p.poly.map(([x, y]) => pct(x, y)).join(',') + ')';
       if (p.circle) { const [cx, cy, r] = p.circle; clip.style.clipPath = `circle(${(r / w * 100).toFixed(2)}% at ${pct(cx, cy)})`; }
       const img = document.createElement('img');
-      img.src = src; img.alt = ''; img.draggable = false; img.decoding = 'async';
+      img.alt = ''; img.draggable = false; img.decoding = 'async'; Art.set(img, src);
       clip.appendChild(img);
       d.appendChild(clip);
       (p.parent ? this.parts[p.parent] : this.el).appendChild(d);
