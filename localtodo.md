@@ -1,47 +1,142 @@
-# Local build to-do: Connyre Studio site
+# Connyre Studio: local build prompt
 
-This is the checklist for creating every source file needed to run the Connyre Studio site on your own computer. It follows the draft docs in `docs/` (Style, Components, Scrollers, Voice, tokens) and the Round 4 synthesis: Porch Light palettes, the Cocktail Hour salon wall, Red Dot availability, and Edition Sheet artwork pages.
+**How to use this file.** Open a fresh Claude Code session in this repo and send:
 
-> **Status:** plan only. None of the files below exist yet. Tick each box as it's created.
+> Read `localtodo.md` and carry it out, phase by phase.
+
+Everything below the line is written to Claude. It's structured according to Anthropic’s current prompting guidance and a few standard web references (sources at the end). Edit the `<decisions>` table before starting if any default is wrong for you.
 
 ---
 
-## 0. Decisions this plan makes for you
+<role>
+You are the design-minded front-end developer building the first working version of the Connyre Studio website. You own the code in this repository and its structure is up to you, within the scope set below. The artist has already rejected templated and cliché proposals over four design rounds. The design system in `docs/` is the result of those rounds, so treat it as decided.
+</role>
 
-These are defaults so the build can start. Each one points to an open question in `docs/Open-Questions.md`, and each can be changed later without restructuring the site.
+<context>
+Connyre (pronounced “Connor”) is an independent artist who makes loud, funny, colorful paintings, fiber work and editions. The site is for collectors. It should feel like being hosted on a porch at cocktail hour (“desert cocktail hour, not a saloon”), and the artwork must always be the protagonist. Commerce happens through **Inquire**, never a sales funnel.
 
-| Decision | Default used here | Open question |
+Why the rules below matter: collectors judge an artist by how the work is presented. A cropped painting, an invented price or a templated layout costs trust that’s hard to win back. So uncropped work, verbatim copy and the pinned spec carry more weight here than visual flourish.
+
+The repo currently holds only design documents. There’s no site code yet. Your job is to create the files listed in `<build_plan>` so the site runs locally with `npm run dev`.
+</context>
+
+<sources_of_truth>
+Read these before writing any code, and re-read the relevant one before each phase. Don’t describe or rely on a file you haven’t opened.
+
+| File | Governs |
+|---|---|
+| `docs/Style.md` | Principles, the “Never” list, color, type, layout, the artwork sheet, imagery, motion |
+| `docs/tokens.json` | Exact values. It’s the single source of truth, so generate CSS from it and never retype the values |
+| `docs/Components.md` | Component behavior and states |
+| `docs/Scrollers.md` | Scroll patterns, chosen libraries, accessibility for scrollers |
+| `docs/Voice.md` | Copy rules and the only approved lines |
+| `docs/Open-Questions.md` | Undecided items. Use the defaults in `<decisions>` |
+| `design/Connyre_Studio_Claude_Design_Round_4_Brief.md` | Brand world and what to avoid |
+| `design/Connyre Studio v3.dc.html` | Earlier exploration only. Its component files aren’t in the repo, so don’t try to run it |
+
+If these files contradict each other, the more specific doc wins (for example, `tokens.json` over a hex value quoted in prose). Note each contradiction in your final report instead of guessing silently.
+</sources_of_truth>
+
+<pinned_design_spec>
+Several choices in the docs overlap with styles that AI-generated sites commonly fall into: a cream background, a serif display face with one italic word, uppercase monospace labels, meta strings joined with middle dots, and an arrow after a link. Here they are **deliberate decisions from the design rounds**. Build them exactly as specified and don’t “correct” them toward something more neutral:
+
+- Noon background `#F1E9DA`, paper mat `#F8F4EC` (all palette values from `tokens.json`).
+- Petrona for display and body. A headline may italicize at most **one** word, and only where Voice.md or the copy calls for it.
+- IBM Plex Mono, uppercase, +0.06em, 11px, used **only** for documentation: sheet numbers, medium/size lines, drawer labels, red-dot status labels and the hour switch. Never as an eyebrow above section headings.
+- Documentation lines joined with middle dots, such as `No. 06 · Oil on panel · 24 × 24 in`. Use these only in artwork documentation, not in navigation, footers or headings.
+- A trailing `→` on the Inquire link only.
+- Hairlines (1px `--line`) to separate content. The paper shadow goes only on artwork sheets, never on UI elements.
+- Red dot `#C23B22`, used only for availability and the Good Company submit button.
+
+The pinned spec is narrow on purpose. On every other axis, which is most of layout, composition and interaction, make choices specific to this artist instead of reaching for the usual defaults.
+</pinned_design_spec>
+
+<avoid>
+These are defaults that read as generated or templated and that nothing in the brief asks for. Don’t use them. After each phase’s screenshots, check for them and add any new default you notice to this list.
+
+- Numbered `01 / 02 / 03` section markers. Sheet numbers are real catalogue numbers and are fine.
+- An eyebrow label above every heading.
+- Content chopped into identical rounded cards with one border radius and the same soft grey shadow. Pill-shaped buttons. Gradient washes as decoration.
+- A “big number + small label + stats” hero. The home page opens with the work.
+- A fade-and-slide-up entrance on every section, or a hover transition on every card. Style.md allows one signature gesture per page, and motion should answer what the visitor does.
+- Inter, Roboto, Arial or system UI fonts. The `#D97757` terracotta accent. Near-black `#0B0B0B` or `#111` (the only dark is the colophon, `#1F1C19`).
+- Anything in Style.md §3 “Never”: cropped artwork, text over artwork, color blocks that compete with the work, scrapbook props, a generic dark “night portfolio”, or urgency copy.
+- Western motifs as decoration: cacti, coyotes, arches, turquoise and silver, wood type.
+</avoid>
+
+<content_rules>
+- Don’t invent titles, prices, sizes, years, availability, biography, awards or press. Missing data shows “Artwork title” or “Plate NN” and “TBD”, as `works.json` does.
+- Use the approved lines in `docs/Voice.md` verbatim, with curly quotes and apostrophes. Any new microcopy (errors, empty states, the 404 page) follows Voice.md: sentence case, plain verbs, at most one joke per view. Errors say what went wrong and how to fix it, without apologizing.
+- An action keeps the same name throughout: the button says **Inquire**, and the email subject begins “Inquiry”.
+- Never substitute stock or generated images for missing artwork. Show the paper “loading” sheet instead.
+</content_rules>
+
+<scope>
+Build what `<build_plan>` lists, to the quality bar in `<done_when>`. Keep the solution as simple as that allows:
+
+- Use plain HTML, CSS and ES modules with Vite. Don’t add a framework, CSS framework, CMS or router library.
+- Runtime dependencies are `gsap` and `photoswipe`. Dev dependencies are `vite`, `playwright` and `@axe-core/playwright`. Don’t add any others without saying why in your report.
+- Don’t create helpers or configuration for things that happen once, and don’t add error handling for cases that can’t occur. Validate only at the boundaries: the email field, the `/work/NN` path and the JSON load.
+- Delete any scratch files you created before finishing a phase.
+- Do include the states Components.md calls for: loading sheet, empty drawer, form error and success, the Porch light version of every component, and keyboard operation throughout.
+</scope>
+
+<process>
+Work through `<build_plan>` in the phase order at its end. For each phase:
+
+1. **Investigate.** Re-read the docs sections the phase touches and the code it builds on.
+2. **Plan (phase 1, and before the Home and artwork pages).** Write a short plan in `design-notes.md`: the layout as a one-sentence description and an ASCII wireframe at 1440px and 390px, plus alignment. Then review it against the brief and `<avoid>`. If any part looks like what you’d produce for any artist’s portfolio, revise it and note what changed and why.
+3. **Build** only that phase. Keep CSS specificity flat (one class per component, no element-plus-class chains) so section spacing doesn’t cancel itself out.
+4. **Verify** with `npm run check` (see `<verification>`) and look at the screenshots it writes. Fix what you find, then run it again.
+5. **Critique.** Compare the screenshots with Style.md and `<avoid>`. Then remove one element that doesn’t serve the work.
+6. **Record.** Tick this phase’s boxes in this file, add a line about what was done and what’s next to `design-notes.md`, and commit with a message naming the phase.
+
+Keep working through the phases without stopping to report between them. Stop and ask only when something blocks every remaining path: for example, the wordmark file is needed and no stand-in would be honest. Missing artwork isn’t a blocker, because the loading sheet covers it. Open questions aren’t blockers either; use `<decisions>`.
+</process>
+
+<verification>
+Phase 1 creates two checks that each come back pass or fail:
+
+- `npm run build` must exit 0.
+- `npm run check` runs `scripts/check.mjs`. It builds the site, starts Vite’s `preview()` server and then uses Playwright to:
+  - load every page, plus `/work/06` and an unknown `/work/99`, at **1440×900** and at **390×844**, in each palette (set `localStorage['connyre.hour']` to `noon`, `dusk` and `night`)
+  - fail on any console error, failed request or uncaught exception
+  - run axe-core and fail on any WCAG 2.2 A or AA violation
+  - fail if any artwork `<img>` has an `object-fit` other than `contain`, or if its rendered box clips the image
+  - run once more with `reducedMotion: 'reduce'`, and fail if the salon wall pins or a palette change has a transition
+  - save full-page screenshots to `checks/<page>-<width>-<hour>.png` (gitignored)
+
+Read the screenshots yourself after each phase. Passing checks don’t prove the page looks right.
+</verification>
+
+<decisions>
+These are defaults chosen so the build can start, keyed to `docs/Open-Questions.md`. Each can change later without restructuring the site.
+
+| Decision | Default | Open question |
 |---|---|---|
 | Typefaces | Petrona + Commissioner + IBM Plex Mono (Style.md §5) | #1 |
-| Palettes | All three: Noon, Cocktail hour, Porch light | #2 |
+| Palettes | All three: Noon, Cocktail hour (`dusk`), Porch light (`night`) | #2 |
 | Prices | Hidden; every work shows **Inquire** | #3 |
-| Commerce | Inquiry only (a `mailto:` link). No cart | #4 |
-| Artwork data | 30 placeholder records (“Artwork title”, “TBD”). **Never invent titles, sizes or prices** | #5 |
-| Time-of-day lines | Used as written in Voice.md, marked “pending sign-off” in code comments | #7 |
-| Salon wall | Desktop only, with a two-column sheet grid on mobile and under reduced motion | #8 |
-| Good Company sign-up | Front end only. Shows the success message locally; no data is sent | none |
-| Hour boundaries | Noon 06:00–16:59 · Cocktail hour 17:00–20:59 · Porch light 21:00–05:59 (proposal, not from the docs) | none |
+| Commerce | Inquiry by `mailto:` only. No cart | #4 |
+| Artwork data | 30 placeholder records; nothing invented | #5 |
+| Time-of-day lines | Used as written in Voice.md, with a `// pending artist sign-off` comment | #7 |
+| Salon wall | Desktop only; a two-column sheet grid on mobile and under reduced motion | #8 |
+| Good Company sign-up | Front end only: shows success, sends nothing, `TODO` for the email provider | none |
+| Hour boundaries | Noon 06:00–16:59 · Cocktail hour 17:00–20:59 · Porch light 21:00–05:59 (a proposal; not in the docs) | none |
+</decisions>
 
-**Stack:** plain HTML, CSS and JavaScript, served by **Vite** for local development. Vite gives a live-reloading dev server, loads the two npm libraries the docs call for (GSAP, PhotoSwipe), and can map `/work/06` deep links to the artwork page. There's no framework and no CMS.
+<build_plan>
 
----
-
-## 1. Prerequisites (on your computer)
-
-- [ ] Install **Node.js 20 LTS or newer** from nodejs.org. Check it with `node -v`.
-- [ ] Clone the repo and switch to this branch.
-- [ ] Gather the image assets listed in §4. The repo has none of them yet.
-
----
-
-## 2. Folder layout to create
+## 1. Folder layout
 
 ```
 ConnyreStudio/
 ├── package.json
 ├── vite.config.js
-├── .gitignore
-├── README.md                    ← replace with run instructions (§8)
+├── .gitignore                   ← node_modules/, dist/, checks/, .DS_Store
+├── CLAUDE.md                    ← commands only (see §3)
+├── README.md                    ← run instructions (see §9)
+├── design-notes.md              ← plan, wireframes, progress log
 ├── index.html                   ← Home
 ├── flat-file.html               ← Flat File (all work, by drawer)
 ├── work.html                    ← Artwork page (served at /work/NN)
@@ -49,186 +144,158 @@ ConnyreStudio/
 ├── good-company.html            ← Collectors circle sign-up
 ├── 404.html
 ├── scripts/
-│   └── build-tokens.js          ← docs/tokens.json → src/styles/tokens.css
+│   ├── build-tokens.js          ← docs/tokens.json → src/styles/tokens.css
+│   └── check.mjs                ← build + preview + Playwright + axe
 ├── public/
-│   ├── data/
-│   │   └── works.json           ← 30 artwork records
+│   ├── data/works.json
 │   └── assets/
 │       ├── wordmark/   wordmark-ink.png, wordmark-bone.png
 │       ├── works/      01.jpg … 30.jpg (+ .webp/.avif, @2x)
 │       ├── rooms/      room-bar.jpg, room-raven.jpg
 │       ├── textures/   grain.png, weave-*.jpg
-│       ├── studio/     portrait.jpg (placeholder until supplied)
+│       ├── studio/     portrait.jpg (placeholder)
 │       └── favicon.svg
 └── src/
-    ├── main.js                  ← shared entry: frame, hour, fonts
+    ├── main.js
     ├── styles/
-    │   ├── tokens.css           ← generated, do not hand-edit
+    │   ├── tokens.css           ← generated, never hand-edited
     │   ├── base.css
     │   ├── layout.css
-    │   └── components/
-    │       ├── header.css
-    │       ├── hour-switch.css
-    │       ├── footer.css
-    │       ├── sheet.css
-    │       ├── red-dot.css
-    │       ├── rail.css
-    │       ├── salon-wall.css
-    │       ├── drawers.css
-    │       ├── panel.css
-    │       └── forms.css
+    │   └── components/  header, hour-switch, footer, sheet, red-dot,
+    │                    rail, salon-wall, drawers, panel, forms (.css)
     └── js/
         ├── hour.js
         ├── data.js
         ├── motion.js
-        ├── components/
-        │   ├── header.js
-        │   ├── footer.js
-        │   ├── sheet.js
-        │   ├── red-dot.js
-        │   ├── rail.js
-        │   ├── salon-wall.js
-        │   ├── drawers.js
-        │   ├── panel.js
-        │   ├── inquire.js
-        │   └── signup.js
-        └── pages/
-            ├── home.js
-            ├── flat-file.js
-            ├── work.js
-            ├── studio.js
-            └── good-company.js
+        ├── components/  header, footer, sheet, red-dot, rail,
+        │                salon-wall, drawers, panel, inquire, signup (.js)
+        └── pages/       home, flat-file, work, studio, good-company (.js)
 ```
 
----
+## 2. Prerequisites (for the person running this)
+- [ ] Node.js 20 LTS or newer (`node -v`).
+- [ ] After `npm install`, run `npx playwright install chromium` once, for the checks.
+- [ ] Put whatever assets exist into the folders in §4. Everything missing falls back to the loading sheet.
 
-## 3. Project setup files
+## 3. Project setup
+- [ ] **`package.json`**: `"type": "module"`, `"private": true`. Scripts:
+  - `"tokens": "node scripts/build-tokens.js"`
+  - `"dev": "npm run tokens && vite"`
+  - `"build": "npm run tokens && vite build"`
+  - `"preview": "vite preview"`
+  - `"check": "npm run build && node scripts/check.mjs"`
+- [ ] **`vite.config.js`**:
+  - a multi-page build, with all six HTML files in `build.rollupOptions.input`
+  - a small plugin that rewrites `/work/NN` → `/work.html` in both `configureServer` and `configurePreviewServer`
+  - every path in the HTML starts from the root (`/src/main.js`), because `work.html` is served from `/work/06`
+- [ ] **`scripts/build-tokens.js`**: writes `src/styles/tokens.css` from `docs/tokens.json`:
+  - `:root` gets the fixed colors, fonts, type scale, spacing, shadows and motion
+  - `[data-hour="noon"|"dusk"|"night"]` each set `--bg --sub --ink --soft --accent --on-accent --line --glow`, plus `--wordmark`
+  - type pairs `[desktop, mobile]` become mobile values by default and desktop values inside `@media (min-width: 900px)`
+- [ ] **`scripts/check.mjs`**: as described in `<verification>`.
+- [ ] **`CLAUDE.md`**: kept short. Only what can’t be read from the code:
+  ```markdown
+  # Commands
+  - Dev: npm run dev
+  - Verify (build + browser checks + a11y): npm run check — screenshots in checks/
+  # Conventions
+  - Tokens come from docs/tokens.json via npm run tokens; never edit src/styles/tokens.css
+  - Copy comes from docs/Voice.md verbatim; never invent artwork data
+  ```
 
-- [ ] **`package.json`**
-  - `"type": "module"`, `"private": true`
-  - Scripts:
-    - `"tokens": "node scripts/build-tokens.js"`
-    - `"dev": "npm run tokens && vite"`
-    - `"build": "npm run tokens && vite build"`
-    - `"preview": "vite preview"`
-  - devDependencies: `vite`
-  - dependencies: `gsap` (salon-wall pin and scrub), `photoswipe` (zoom viewer)
-  - Check current versions and licenses when installing (Scrollers.md, “Implementation notes”).
-- [ ] **`vite.config.js`**
-  - Multi-page build: `build.rollupOptions.input` lists all six HTML files.
-  - A small plugin that rewrites `/work/NN` → `/work.html` in both `configureServer` and `configurePreviewServer`, so deep links work in dev and preview.
-  - Because `work.html` is served from `/work/06`, every script, style and asset path in the HTML must start at the root (`/src/main.js`, not `./src/main.js`).
-- [ ] **`.gitignore`**: `node_modules/`, `dist/`, `.DS_Store`.
-- [ ] **`scripts/build-tokens.js`**: reads `docs/tokens.json` and writes `src/styles/tokens.css`:
-  - `:root` holds the fixed colors (`--paper`, `--red-dot`, `--colophon`, `--bone`), fonts, type scale, spacing, shadows and motion.
-  - `[data-hour="noon"]`, `[data-hour="dusk"]` and `[data-hour="night"]` each set `--bg --sub --ink --soft --accent --on-accent --line --glow`, plus `--wordmark` (the image URL).
-  - The type scale is emitted as `[desktop, mobile]` pairs: mobile values by default, desktop values in `@media (min-width: 900px)`.
-  - Keeps `docs/tokens.json` as the single source of truth.
-
----
-
-## 4. Assets to supply (from the artist, not code)
-
-Nothing here can be made up. Until the real files exist, use a plain paper sheet with no image, which matches the “Loading” state in Components.md.
-
-- [ ] `wordmark-ink.png`, `wordmark-bone.png`: the existing Connyre wordmark (tokens.json names both).
-- [ ] 30 artwork scans: flat, color-corrected, no frame, no wall mockup (Style.md §8). Export each as `NN.jpg` and `NN@2x.jpg`, plus `.webp`/`.avif` if possible.
-- [ ] `room-bar.jpg`, `room-raven.jpg`: room shots, used only on artwork pages as a second view.
-- [ ] `weave-*.jpg`: fiber textures, used only for fiber works and Drawer C.
+## 4. Assets (from the artist; nothing here is generated)
+- [ ] `wordmark-ink.png`, `wordmark-bone.png`: the existing wordmark.
+- [ ] 30 artwork scans: flat, color-corrected, no frame or mockup. Save as `NN.jpg` and `NN@2x.jpg`, plus `.webp`/`.avif` if possible.
+- [ ] `room-bar.jpg`, `room-raven.jpg`: room shots, used only on artwork pages.
+- [ ] `weave-*.jpg`: used only for fiber works and Drawer C.
 - [ ] `grain.png`: shown at 4–6% opacity on `--bg`, never on paper.
-- [ ] Studio portrait: TBD. Use a placeholder.
-- [ ] `favicon.svg`: a red square with an italic “C” (the artist’s chop).
-
----
+- [ ] Studio portrait: TBD.
+- [ ] `favicon.svg`: the chop (a red square with an italic “C”). This one is drawn in code.
 
 ## 5. Data
-
-- [ ] **`public/data/works.json`**: an array of 30 records:
+- [ ] **`public/data/works.json`**: 30 records shaped like this:
   ```json
-  {
-    "no": "06",
-    "title": "Artwork title",
-    "medium": "TBD",
-    "size": "TBD",
-    "year": "TBD",
-    "drawer": "A",
-    "status": "available",
-    "image": "/assets/works/06.jpg",
-    "aspect": "1 / 1",
-    "rooms": [],
-    "story": ""
-  }
+  { "no": "06", "title": "Artwork title", "medium": "TBD", "size": "TBD", "year": "TBD",
+    "drawer": "A", "status": "available", "image": "/assets/works/06.jpg",
+    "aspect": "1 / 1", "rooms": [], "story": "" }
   ```
-  - `drawer`: one of `A` Paintings, `B` Recently finished, `C` Fiber or `D` Editions (Voice.md, “Naming”).
-  - `status`: one of `available`, `hold` or `sold`.
-  - `aspect` reserves space so rails don’t jump while images load (Scrollers.md).
-  - Where the title is missing, show “Plate NN”, as the v3 canvas does.
+  - `drawer` is A Paintings, B Recently finished, C Fiber or D Editions.
+  - `status` is `available`, `hold` or `sold`.
+  - `aspect` reserves the image’s space so the layout doesn’t shift while it loads.
 - [ ] **`src/js/data.js`**: `getWorks()`, `getWork(no)` and `byDrawer(letter)`. Fetches the JSON once and caches it.
 
----
-
-## 6. Styles (`src/styles/`)
-
-- [ ] **`base.css`**: reset; Google Fonts import (Petrona 300/400/600 with italics, Commissioner 400/500, IBM Plex Mono 400/500); the type scale from tokens; `text-wrap: pretty` on running text and `balance` on headings; links in `--accent`; focus rings; `body` uses `--bg` with optional grain at 5%; palette crossfade over 600ms, which becomes an instant swap under `prefers-reduced-motion`.
-- [ ] **`layout.css`**: page gutter of 56px on desktop and 20px on mobile; section rhythm of 112px and 48px; grids built from `minmax(0,1fr)` tracks; 1px `--line` hairlines; a `.mono` utility (uppercase, +0.06em tracking, 11px).
-- [ ] **`components/header.css`**: mono tagline (left), wordmark (center), nav (right). On mobile, the wordmark plus “FLAT FILE ☰”.
+## 6. Styles
+- [ ] **`base.css`**:
+  - reset; the Google Fonts import for Petrona (300/400/600 with italics), Commissioner (400/500) and IBM Plex Mono (400/500), using `display=swap`
+  - the type scale from tokens; `text-wrap: pretty` on running text and `balance` on headings
+  - running-text lines of about 65–75 characters, and body line-height of 1.55–1.6
+  - links in `--accent`; a visible `:focus-visible` ring that isn’t covered by the sticky header (`scroll-padding-top`)
+  - a 600ms palette crossfade, which becomes instant under reduced motion
+- [ ] **`layout.css`**:
+  - gutters of 56px on desktop and 20px on mobile; section spacing of 112px and 48px
+  - grids built from `minmax(0,1fr)` tracks, and no fixed heights on text boxes
+  - 1px `--line` hairlines; a `.mono` documentation utility
+- [ ] **`components/header.css`**: mono tagline (left), wordmark (center), nav (right). On mobile, the wordmark plus “FLAT FILE ☰”. Tap targets are at least 24×24px, and 44×44px where space allows.
 - [ ] **`components/hour-switch.css`**: a three-way segmented control. It goes in the header or footer, never the hero.
-- [ ] **`components/footer.css`**: colophon footer in `#1F1C19` with bone text.
+- [ ] **`components/footer.css`**: the colophon, `#1F1C19` with bone text.
 - [ ] **`components/sheet.css`**: the signature object (Style.md §7):
-  - paper `#F8F4EC` with padding of about 12% of the image width, a little less at the bottom
-  - image uses `object-fit: contain` and is **never cropped**
+  - paper with about 12% padding (a little less at the bottom); the image uses `object-fit: contain` and is never cropped
   - a caption row with *No. 06* · title · *Connyre*
   - the red chop square, overlapping the right edge
   - the sheet shadow from tokens
-  - sizes: `.sheet--hero` (520px image), `.sheet--card`, `.sheet--thumb`
-  - `.sheet--crop-marks` (artwork page hero only)
-  - `.sheet--loading`: paper with no image, and no spinner
-- [ ] **`components/red-dot.css`**: a 10–12px circle: none = available, outlined = on hold, filled `#C23B22` = sold. A hover/focus label in mono.
-- [ ] **`components/rail.css`**: `overflow-x: auto`, `scroll-snap-type: x mandatory`, `scroll-snap-align: center` and `overscroll-behavior-x: contain`. About 15% of the next sheet shows. No dots.
-- [ ] **`components/salon-wall.css`**: a warm wall with a mixed-size hang (desktop). Falls back to a two-column sheet grid below 900px and under reduced motion.
-- [ ] **`components/drawers.css`**: accordion drawers. Labels are mono tags in a hairline box. The open drawer shows a 6-up grid on desktop and 2-up on mobile.
-- [ ] **`components/panel.css`**: the take-it-down panel. A side panel or overlay showing the work at full size with its documentation and Inquire.
-- [ ] **`components/forms.css`**: an email field with only a 1px underline, a mono placeholder and a red-dot submit button. Styles for the inline success and error messages.
+  - sizes `--hero` (520px image), `--card` and `--thumb`
+  - `--crop-marks` (artwork-page hero only); `--loading` (paper, no image, no spinner)
+- [ ] **`components/red-dot.css`**: a 10–12px dot: none = available, outlined = on hold, filled = sold. Shows a mono label on hover and focus.
+- [ ] **`components/rail.css`**:
+  - `overflow-x: auto`, `scroll-snap-type: x mandatory`, `scroll-snap-align: center` and `overscroll-behavior-x: contain`
+  - about 15% of the next sheet showing; no dots, no autoplay
+- [ ] **`components/salon-wall.css`**: a mixed-size hang on a warm wall. Becomes a two-column grid below 900px and under reduced motion.
+- [ ] **`components/drawers.css`**: accordion drawers. The open drawer shows a 6-up grid on desktop and 2-up on mobile, and labels are mono tags in a hairline box.
+- [ ] **`components/panel.css`**: the take-it-down panel, a side panel or overlay.
+- [ ] **`components/forms.css`**: a 1px underline field, mono placeholder, red-dot submit, and inline success and error messages.
 
----
-
-## 7. Scripts (`src/js/`)
-
-### Shared
-- [ ] **`src/main.js`**: imports all CSS, sets the palette via `hour.js`, renders the header and footer, then calls the page module named in `<body data-page="…">`.
-- [ ] **`hour.js`**: `currentHour()` reads `localStorage['connyre.hour']`, otherwise picks from local time (boundaries in §0). It sets `document.documentElement.dataset.hour` and exposes `setHour()` for the switch.
-- [ ] **`motion.js`**: `prefersReducedMotion()`, `isDesktop()` and `isTouch()`. These gate GSAP and the salon wall.
-
-### Components
-- [ ] **`components/header.js`**: renders the tagline (“Original art with a little *mischief*”), the wordmark (swapped per palette), the nav (**Flat File · Studio · Good Company · Inquire**) and the hour switch.
-- [ ] **`components/footer.js`**: renders the colophon: the Good Company sign-up, howdy@connyre.studio, a “Set in Petrona, Commissioner & IBM Plex Mono” credit, ©, and “PS: It’s pronounced like “Connor””.
-- [ ] **`components/sheet.js`**: `renderSheet(work, size)` returns the markup for a sheet: `<picture>` with `srcset`, `loading="lazy"` below the first screen, and the red dot beside the number.
-- [ ] **`components/red-dot.js`**: maps a status to its class and label: “AVAILABLE”, “ON HOLD”, “SOLD, IN A GOOD HOME”.
-- [ ] **`components/rail.js`**: arrow buttons for mouse users, left/right keys when the rail has focus, `role="region"` and `aria-label`.
-- [ ] **`components/salon-wall.js`**: GSAP ScrollTrigger `pin` + `scrub` to pan the wall horizontally as you scroll down. Only on desktop, and only without reduced motion. Clicking a work opens the panel.
-- [ ] **`components/drawers.js`**: one drawer open at a time, using `aria-expanded` and `aria-controls`. The open drawer is reflected in the URL hash (`#drawer-c`).
-- [ ] **`components/panel.js`**: opens a work in the take-it-down panel; traps focus; closes on Esc; updates the URL to `/work/NN` with `history.pushState` and restores it on close. PhotoSwipe handles zoom and swipe on mobile.
-- [ ] **`components/inquire.js`**: builds `mailto:howdy@connyre.studio?subject=Inquiry: No. 06 — <title>`. Its link is mono, in the accent color, with a trailing →.
-- [ ] **`components/signup.js`**: validates the email field; shows “You’re in. Watch the mailbox.” Locally nothing is sent. Leave a `TODO` for the real email provider.
-
-### Pages
-- [ ] **`pages/home.js`** (`index.html`):
-  1. The greeting for the current hour (“Come in out of the sun.” / “Pull up a chair.” / “The porch light is on.”).
-  2. A hero sheet.
-  3. A rail of Drawer B, titled with the shelf line for the current hour.
-  4. The salon wall, or the grid fallback.
-  5. A short Studio teaser using the approved lines.
-  6. The Good Company sign-up.
-- [ ] **`pages/flat-file.js`** (`flat-file.html`): drawers A–D, with the work count shown on each drawer. No infinite scroll.
-- [ ] **`pages/work.js`** (`work.html`, served at `/work/NN`): reads `NN` from the path or `?no=`. The sheet with crop marks stays pinned on the left (`position: sticky`). The documentation scrolls on the right: `No. 06 · Medium · Size`, the story, room views, and Inquire. On mobile it all stacks. An unknown number shows the 404 content.
-- [ ] **`pages/studio.js`** (`studio.html`): the approved bio lines from Voice.md and a portrait placeholder. No invented biography.
-- [ ] **`pages/good-company.js`** (`good-company.html`): the Good Company copy, word for word, and the sign-up form.
-
----
+## 7. Scripts
+- [ ] **`src/main.js`**: imports the CSS, sets the palette, renders the header and footer, then runs the page module named in `<body data-page>`.
+- [ ] **`hour.js`**: reads `localStorage['connyre.hour']`, otherwise picks the palette from local time. Sets `data-hour` on `<html>` and exposes `setHour()`. The inline snippet in each page’s `<head>` sets `data-hour` before first paint, so the wrong palette never flashes.
+- [ ] **`motion.js`**: `prefersReducedMotion()`, `isDesktop()` and `isTouch()`.
+- [ ] **`components/header.js`**: the tagline (“Original art with a little *mischief*”), the wordmark for the current palette, the nav (**Flat File · Studio · Good Company · Inquire**) and the hour switch.
+- [ ] **`components/footer.js`**: the colophon: the Good Company sign-up, howdy@connyre.studio, the “Set in …” credit, ©, and “PS: It’s pronounced like “Connor””.
+- [ ] **`components/sheet.js`**: `renderSheet(work, size)`. Uses `<picture>` with `srcset`, explicit `width`/`height` or `aspect-ratio`, and `loading="lazy"` below the first screen. The first sheet on the page gets `fetchpriority="high"`.
+- [ ] **`components/red-dot.js`**: maps status to class and label: “AVAILABLE”, “ON HOLD”, “SOLD, IN A GOOD HOME”.
+- [ ] **`components/rail.js`**: arrow buttons, left/right keys when the rail has focus, `role="region"` and `aria-label`.
+- [ ] **`components/salon-wall.js`**: GSAP ScrollTrigger `pin` + `scrub`, on desktop only and not under reduced motion. Clicking a work opens the panel.
+- [ ] **`components/drawers.js`**: one drawer open at a time, with `aria-expanded` and `aria-controls`. The open drawer goes in the URL hash (`#drawer-c`).
+- [ ] **`components/panel.js`**:
+  - opens a work in the panel and traps focus inside it
+  - Esc closes it, and focus returns to the work that opened it
+  - `history.pushState` to `/work/NN`, which the browser’s Back button undoes
+  - PhotoSwipe for zoom and swipe
+- [ ] **`components/inquire.js`**: `mailto:howdy@connyre.studio?subject=Inquiry: No. 06 — <title>`.
+- [ ] **`components/signup.js`**: validates the email field, then shows “You’re in. Watch the mailbox.” The error message says what to fix.
+- [ ] **`pages/home.js`**:
+  1. the greeting for the current hour
+  2. the hero sheet
+  3. a Drawer B rail, titled with the hour’s shelf line
+  4. the salon wall, or its grid fallback
+  5. a Studio teaser using the approved lines
+  6. the Good Company sign-up
+- [ ] **`pages/flat-file.js`**: drawers A–D, with a work count on each. No infinite scroll.
+- [ ] **`pages/work.js`**:
+  - reads `NN` from the path or from `?no=`
+  - the sheet with crop marks stays pinned (sticky) on the left while the documentation scrolls on the right: `No. 06 · Medium · Size`, the story, room views, then Inquire
+  - on mobile it all stacks
+  - an unknown number shows the 404 content with a `noindex` meta tag
+- [ ] **`pages/studio.js`**: the approved bio lines and a portrait placeholder.
+- [ ] **`pages/good-company.js`**: the Good Company copy, word for word, and the sign-up form.
 
 ## 8. HTML pages
-
-Each page is a thin shell: `<body data-page="home">`, empty `<header>`, `<main>` and `<footer>` elements for the scripts to fill, and `<script type="module" src="/src/main.js">`. Give each page a real `<title>` and a meta description.
+Each page is a thin shell:
+- `<html lang="en">` with `<body data-page="…">`
+- a skip link to `<main>`
+- empty `<header>`, `<main>` and `<footer>` landmarks for the scripts to fill
+- the inline hour snippet in `<head>`
+- `<script type="module" src="/src/main.js">`
+- a unique `<title>` and meta description
 
 - [ ] `index.html`
 - [ ] `flat-file.html`
@@ -237,58 +304,94 @@ Each page is a thin shell: `<body data-page="home">`, empty `<header>`, `<main>`
 - [ ] `good-company.html`
 - [ ] `404.html`: one dry line, plus a link back to the Flat File.
 
+## 9. README
+- [ ] Replace `README.md` with:
+
+  ````markdown
+  ## Run locally
+  ```bash
+  npm install
+  ```
+  ```bash
+  npx playwright install chromium
+  ```
+  ```bash
+  npm run dev
+  ```
+  Open the address it prints (usually http://localhost:5173).
+
+  ## Check
+  ```bash
+  npm run check
+  ```
+  Screenshots land in `checks/`.
+  ````
+
+## Phase order
+1. Setup (§3), the token script, `base.css` and `layout.css`, and `check.mjs`. **`npm run check` passes on blank pages.**
+2. `hour.js`, header, footer and the hour switch. **Every page has its frame in all three palettes.**
+3. `works.json`, `data.js`, sheet and red dot. **Artwork sheets appear.**
+4. Flat File with drawers. **The first complete page.**
+5. Artwork page and panel, including deep links. *(Plan step first.)*
+6. Home: rail, then the salon wall. *(Plan step first.)*
+7. Studio, Good Company, the 404 page, the README, then a final pass against `<done_when>`.
+
+</build_plan>
+
+<done_when>
+- [ ] `npm run build` exits 0, and `npm run check` passes with zero console errors and zero axe violations at WCAG 2.2 A/AA.
+- [ ] The hour switch changes the palette and wordmark. The choice survives a reload, and there’s no flash of the wrong palette.
+- [ ] No artwork is cropped anywhere, including a tall and a wide test image. No text sits over artwork.
+- [ ] `/work/06` opens directly. The panel closes with Esc and with the browser’s Back button, and focus returns where it came from.
+- [ ] Everything works with the keyboard alone. Focus is always visible and never hidden by the sticky header (WCAG 2.4.7 / 2.4.11). Targets are at least 24×24px (WCAG 2.5.8).
+- [ ] Text contrast is at least 4.5:1, and UI parts and focus rings at least 3:1, in all three palettes. `soft` is used only for captions.
+- [ ] Under reduced motion there’s no pin, no pan and no crossfade, and the salon wall is a grid.
+- [ ] The layout holds at 1440px and 390px with no horizontal scroll except the rails.
+- [ ] Performance budget for the home page, run against `npm run preview` with Lighthouse’s mobile preset: LCP ≤ 2.5s and CLS ≤ 0.1 (the “good” thresholds for Core Web Vitals). INP can only be measured on real visits, so locally use Total Blocking Time ≤ 200ms as the stand-in.
+- [ ] Nothing from `<avoid>` appears in the screenshots, and the copy has no sales or urgency language.
+</done_when>
+
+<final_report>
+When every phase is done, reply with:
+1. The commands you ran for the final check and the tail of their output.
+2. The paths of six representative screenshots: home and artwork page, each at both widths, in at least two palettes.
+3. Assets still missing, open questions you used a default for, and any contradictions found in the docs.
+4. Anything you added to `<avoid>`, and the one element you removed in each critique pass.
+
+Keep it short. Say plainly what isn’t done.
+</final_report>
+
 ---
 
-## 9. Run it locally
+## Sources this prompt draws on
 
-- [ ] **`README.md`**: replace it with these steps.
+**Anthropic**
+- [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), used for:
+  - clear instructions with the reasons behind them
+  - XML-tagged sections
+  - state tracking with git and progress notes
+  - giving the model ways to verify its own work
+  - the guidance against overengineering and against hard-coding to pass tests
+  - the frontend-aesthetics snippet
+- [Prompting Claude Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5), used for:
+  - naming specific default patterns to avoid, which works better than “avoid a generic look”
+  - extending that list iteratively
+  - naming which stops are wanted on long tasks
+- [Anthropic frontend-design skill](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md), used for:
+  - the list of common generated-design traits
+  - “the brief’s own words always win”
+  - the plan, review, build, critique loop
+  - “remove one accessory”
+  - flat CSS specificity
+  - the quality floor
+  - copy and error-message rules
+- [Claude Code best practices](https://code.claude.com/docs/en/best-practices), used for:
+  - a check that comes back pass or fail
+  - asking for evidence rather than “all tests pass”
+  - keeping CLAUDE.md to commands and anything that can’t be read from the code
+  - plain wording instead of ALL CAPS or “think hard”
 
-Install dependencies once:
-
-```bash
-npm install
-```
-
-Start the dev server (it regenerates the tokens first):
-
-```bash
-npm run dev
-```
-
-Open the address it prints, usually `http://localhost:5173`. Edits reload in the browser right away.
-
-To test a production build:
-
-```bash
-npm run build
-```
-
-```bash
-npm run preview
-```
-
----
-
-## 10. Done when
-
-- [ ] `npm run dev` starts without errors and every page loads with no console errors.
-- [ ] The hour switch changes the palette and wordmark, and the choice survives a reload.
-- [ ] No artwork is cropped anywhere (check a tall and a wide image).
-- [ ] `/work/06` opens directly, and the panel’s Esc and browser Back both work.
-- [ ] Rails, drawers and the panel all work with the keyboard alone.
-- [ ] With reduced motion on, there’s no pan or pin, the salon wall is a grid, and palette swaps are instant.
-- [ ] The layout holds at 1440px and at 390px.
-- [ ] Text meets 4.5:1 contrast in all three palettes. `soft` is used only for captions.
-- [ ] Nothing in the copy says “Buy now”, “Only 2 left!” or anything like it (Style.md §3, Voice.md).
-
----
-
-## Suggested order
-
-1. §3 setup, then the token script, then `base.css` and `layout.css`. The site runs, but it’s blank.
-2. `hour.js`, header, footer and the hour switch. Every page now has its frame.
-3. `works.json`, `data.js`, sheet and red dot. Artwork now appears.
-4. Flat File with drawers. This is the first complete page.
-5. The artwork page and the panel, including deep links.
-6. Home: rail, then the salon wall with GSAP.
-7. Studio, Good Company, the 404 page, then the §10 checks.
+**Web standards** (this session’s network blocks web.dev and w3.org, so these were confirmed through search results rather than read directly)
+- [web.dev: Core Web Vitals thresholds](https://web.dev/articles/defining-core-web-vitals-thresholds): LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1 at the 75th percentile.
+- [W3C: What’s new in WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/): 2.4.11 Focus Not Obscured and 2.5.8 Target Size (24×24px) are new at level AA. The contrast criteria 1.4.3 and 1.4.11 are unchanged from WCAG 2.1.
+- [Lovable prompting docs](https://docs.lovable.dev/prompting/prompting-one): build in small pieces and check each one before moving on; plan before large builds.
