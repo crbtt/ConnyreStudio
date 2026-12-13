@@ -16,18 +16,20 @@ const SIGNUP_ENDPOINT = '';
   // at a time behind "See more"; an empty series just says "Coming soon".
   // Each dropdown's sync() draws it from WORKS and, after the live Shopify catalogue
   // arrives, patches the cards in place (titles, Sold/Available, new pieces).
-  const status = w => w.sold ? 'sold' : 'available';
   const tagHTML = w => w.sold ? '<span class="tag sold-tag" aria-hidden="true">Sold</span>' : '<span class="tag avail" aria-hidden="true">Available</span>';
   function card(w) {
     const b = document.createElement('button');
     b.className = 'sheet';
     b.dataset.work = w.id;
-    b.innerHTML = `<img src="${esc(Art.url(w.src))}" alt="" loading="lazy" decoding="async"><div class="sheet-cap"><span></span><i></i></div>` + tagHTML(w);
+    // (the spaces between elements don't render, but let the card's text read "Title 2026 Sold")
+    b.innerHTML = `<img src="${esc(Art.url(w.src))}" alt="" loading="lazy" decoding="async"> <div class="sheet-cap"><span></span> <i></i></div> ` + tagHTML(w);
     Art.fallback(b.querySelector('img'), w.src);
     return patch(b, w);
   }
   function patch(b, w) {
-    b.setAttribute('aria-label', `${w.title}, ${w.year}, ${status(w)}. Open details`);
+    // The name starts with the card's visible text (WCAG 2.5.3), then says which plate
+    // an untitled work is: "2026 Available. Plate 7. Open details".
+    b.setAttribute('aria-label', `${w.caption ? `${w.caption} ` : ''}${w.year} ${w.sold ? 'Sold' : 'Available'}. ${w.titled ? '' : `${w.title}. `}Open details`);
     b.querySelector('.sheet-cap span').textContent = w.caption;
     b.querySelector('.sheet-cap i').textContent = w.year;
     const tag = b.querySelector('.tag');

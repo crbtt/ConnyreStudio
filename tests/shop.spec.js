@@ -50,7 +50,7 @@ async function mockShop(page, { catalogue = mirror(), cart } = {}) {
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST' } });
     expect(req.headers()['x-shopify-storefront-access-token']).toBe('test-public-token');
     const { query, variables } = req.postDataJSON();
-    if (/cartCreate/.test(query)) { calls.carts.push({ query, variables }); return route.fulfill(json(cart ? cart(variables) : { data: { cartCreate: { cart: { checkoutUrl: CHECKOUT, totalQuantity: 1 }, userErrors: [], warnings: [] } } })); }
+    if (/cartCreate/.test(query)) { calls.carts.push({ query, variables }); return route.fulfill(json(cart ? await cart(variables) : { data: { cartCreate: { cart: { checkoutUrl: CHECKOUT, totalQuantity: 1 }, userErrors: [], warnings: [] } } })); }
     calls.catalogue++;
     if (catalogue === 'fail') return route.abort('failed');
     return route.fulfill(json(catalogue));
@@ -90,7 +90,7 @@ test('one more work sold: only its card changes', async ({ page }) => {
   const card = page.locator('#studies-sheets [data-work="r1c1"]');
   await expect(card.locator('.sold-tag')).toHaveCount(1);
   await expect(card.locator('.avail')).toHaveCount(0);
-  await expect(card).toHaveAttribute('aria-label', /, sold\./);
+  await expect(card).toHaveAttribute('aria-label', / Sold\./);
   await expect(page.locator('#studies-sheets .sold-tag')).toHaveCount(11);
 
   // the card plus its tag (which hangs over the card's edge) and the tag's shadow
@@ -149,6 +149,22 @@ test.describe('Buy now', () => {
     expect(calls.carts).toHaveLength(1);
     expect(calls.carts[0].query).toMatch(/quantity:\s*1\b/);
     expect(calls.carts[0].variables).toEqual({ id: variantOf(today.WORKS[0]) });
+  });
+
+  test('says it is busy while the cart is made', async ({ page }) => {
+    await page.setViewportSize(SIZES[0]);
+    let release;
+    const held = new Promise(r => { release = r; });
+    await mockShop(page, { cart: () => held });
+    await load(page, 'noon');
+    await openWork(page, 'r1c1');
+    const buy = page.locator('#panel-buy');
+    await buy.click();
+    await expect(buy).toHaveAttribute('aria-busy', 'true');
+    await expect(buy).toHaveAttribute('aria-disabled', 'true');
+    release({ data: { cartCreate: { cart: null, userErrors: [{ code: 'INVALID', message: 'Something else went wrong.' }], warnings: [] } } });
+    await expect(buy).not.toHaveAttribute('aria-busy', 'true');
+    await expect(buy).toBeVisible(); // an unrelated error leaves it for sale
   });
 
   for (const [name, reply] of [

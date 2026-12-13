@@ -75,6 +75,7 @@ Art below the first screen loads lazily (`loading="lazy"`, `decoding="async"`), 
 - `shop.spec.js`: the Shopify wiring against a mocked Storefront API (the real store is never contacted). It covers a catalogue matching today's data, one more sold work, a failed request, Buy now and a sold-out reply, a painting with no product, and a new piece.
 - `images.spec.js`: the cat and the hares still cut out, WebP is used with a PNG fallback, and each `.webp` shows the same pixels as its PNG.
 - `meta.spec.js`: the head tags, the icons, `theme-color`, and the one domain.
+- `a11y.spec.js`: axe-core at both light settings, on desktop and phone, with the page, a work's panel and the wall tool open; and the heading outline. It allows one known issue, written up as a proposal: “Wake the room” is 4.23:1 on phones.
 - `measure.js` (not a test): page weight and load time on a throttled connection. Serve the site, then run `node measure.js`.
 
 ## To do before launch
